@@ -3,9 +3,339 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>초보자를 위한 벽돌깨기 게임 및 상세 코드 해설</title>
+    <title>JavaScript Canvas 통합 실습 분석 문서</title>
     <style>
         :root { --navy:#17324d; --blue:#1769aa; --pale:#eef6fc; --line:#d6e1ea; --text:#243342; }
         * { box-sizing:border-box; }
         body { margin:0; font-family:Arial,"Malgun Gothic",sans-serif; color:var(--text); line-height:1.7; background:#f4f7fa; }
-        main { max-width:1050px; margin:0 auto; padding:28px 18px
+        main { max-width:1000px; margin:0 auto; padding:28px 18px 48px; }
+        h1 { color:var(--navy); font-size:1.8rem; margin:0 0 8px; }
+        h2 { color:var(--blue); font-size:1.25rem; margin-top:30px; border-bottom:2px solid var(--line); padding-bottom:7px; }
+        h3 { color:var(--navy); font-size:1.1rem; margin-top:20px; }
+        p { margin:10px 0; }
+        .intro { background:white; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+        pre { overflow-x:auto; padding:18px; border-radius:10px; background:#17212b; color:#f0f5f9; line-height:1.55; font-size:14px; white-space:pre; }
+        code { font-family:Consolas,"Courier New",monospace; }
+        .note { background:var(--pale); border-left:4px solid var(--blue); padding:12px 15px; border-radius:5px; margin:10px 0; }
+        table { width:100%; border-collapse:collapse; background:white; margin:12px 0; }
+        th,td { border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
+        th { background:#eaf1f7; }
+        button { border:0; border-radius:8px; background:var(--blue); color:white; padding:10px 16px; font-size:0.95rem; cursor:pointer; margin-right:6px; margin-top:6px; }
+        button:hover { background:#105487; }
+        button.secondary { background:#5b6b79; }
+        button.secondary:hover { background:#475569; }
+        .run-panel { display:none; background:white; border:2px solid var(--blue); border-radius:10px; padding:20px; margin-top:15px; }
+        .box { background:#fafbfc; border:1px solid var(--line); border-radius:8px; padding:14px; margin-top:14px; }
+        canvas { display:block; width:100%; max-width:600px; height:auto; margin:12px auto; background:white; border:2px solid var(--navy); border-radius:6px; }
+        .controls { text-align:center; margin-top:8px; }
+        .small { color:#5b6b79; font-size:0.94rem; }
+        ul, ol { padding-left:20px; }
+        li { margin-bottom:6px; }
+    </style>
+    <script>
+        function getCtx(id) {
+            var c = document.getElementById(id);
+            return { canvas: c, ctx: c.getContext("2d") };
+        }
+
+        var liveAnimId = null;
+        var liveRunning = false;
+        var liveX = 60;
+        var liveAngle = 0;
+        var liveDir = 1;
+
+        function renderLiveShapes() {
+            var r = getCtx("live_rectCanvas").ctx;
+            r.clearRect(0, 0, 600, 190);
+            r.fillStyle = "skyblue";
+            r.fillRect(40, 35, 180, 110);
+            r.strokeStyle = "red";
+            r.lineWidth = 4;
+            r.strokeRect(270, 35, 180, 110);
+
+            var l = getCtx("live_lineCanvas").ctx;
+            l.clearRect(0, 0, 600, 190);
+            l.beginPath();
+            l.moveTo(50, 140);
+            l.lineTo(180, 35);
+            l.lineTo(310, 140);
+            l.strokeStyle = "blue";
+            l.lineWidth = 5;
+            l.stroke();
+
+            var c = getCtx("live_circleCanvas").ctx;
+            c.clearRect(0, 0, 600, 190);
+            c.beginPath();
+            c.arc(180, 95, 60, 0, Math.PI * 2);
+            c.fillStyle = "orange";
+            c.fill();
+            c.strokeStyle = "#333";
+            c.stroke();
+
+            var t = getCtx("live_triangleCanvas").ctx;
+            t.clearRect(0, 0, 600, 190);
+            t.beginPath();
+            t.moveTo(180, 25);
+            t.lineTo(90, 155);
+            t.lineTo(270, 155);
+            t.closePath();
+            t.fillStyle = "gold";
+            t.fill();
+            t.stroke();
+
+            var g = getCtx("live_gradientCanvas").ctx;
+            g.clearRect(0, 0, 600, 190);
+            var grad = g.createLinearGradient(40, 0, 540, 0);
+            grad.addColorStop(0, "red");
+            grad.addColorStop(0.5, "yellow");
+            grad.addColorStop(1, "blue");
+            g.fillStyle = grad;
+            g.fillRect(40, 40, 500, 100);
+
+            var tx = getCtx("live_textCanvas").ctx;
+            tx.clearRect(0, 0, 600, 190);
+            tx.font = "bold 32px Arial";
+            tx.fillStyle = "navy";
+            tx.fillText("Hello Canvas!", 45, 75);
+            tx.font = "bold 28px Arial";
+            tx.strokeStyle = "tomato";
+            tx.strokeText("JavaScript", 45, 135);
+
+            var rt = getCtx("live_rotateCanvas").ctx;
+            rt.clearRect(0, 0, 600, 220);
+            rt.save();
+            rt.translate(300, 110);
+            rt.rotate(Math.PI / 4);
+            rt.fillStyle = "purple";
+            rt.fillRect(-50, -50, 100, 100);
+            rt.restore();
+        }
+
+        function drawLiveAnimFrame() {
+            var pack = getCtx("live_animationCanvas");
+            var canvas = pack.canvas;
+            var ctx = pack.ctx;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.beginPath();
+            ctx.moveTo(0, 130);
+            ctx.lineTo(canvas.width, 130);
+            ctx.strokeStyle = "#d5deea";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(liveX, 130);
+            ctx.rotate(liveAngle);
+            ctx.fillStyle = "deepskyblue";
+            ctx.fillRect(-30, -30, 60, 60);
+            ctx.strokeStyle = "#075985";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(-30, -30, 60, 60);
+            ctx.restore();
+        }
+
+        function stepLiveAnim() {
+            if (!liveRunning) return;
+            drawLiveAnimFrame();
+            liveX += 2 * liveDir;
+            liveAngle += 0.04;
+            if (liveX > 550 || liveX < 50) {
+                liveDir *= -1;
+            }
+            liveAnimId = requestAnimationFrame(stepLiveAnim);
+        }
+
+        function startLiveAnim() {
+            if (liveRunning) return;
+            liveRunning = true;
+            liveAnimId = requestAnimationFrame(stepLiveAnim);
+        }
+
+        function pauseLiveAnim() {
+            liveRunning = false;
+            if (liveAnimId !== null) {
+                cancelAnimationFrame(liveAnimId);
+                liveAnimId = null;
+            }
+        }
+
+        function resetLiveAnim() {
+            pauseLiveAnim();
+            liveX = 60;
+            liveAngle = 0;
+            liveDir = 1;
+            var pack = getCtx("live_animationCanvas");
+            pack.ctx.clearRect(0, 0, pack.canvas.width, pack.canvas.height);
+            pack.ctx.fillStyle = "deepskyblue";
+            pack.ctx.fillRect(30, 100, 60, 60);
+        }
+
+        function toggleRunPanel() {
+            var panel = document.getElementById("runPanel");
+            var btn = document.getElementById("toggleBtn");
+            if (panel.style.display === "none" || panel.style.display === "") {
+                panel.style.display = "block";
+                btn.textContent = "실행 화면 숨기기";
+                renderLiveShapes();
+                resetLiveAnim();
+            } else {
+                pauseLiveAnim();
+                panel.style.display = "none";
+                btn.textContent = "▶ 프로그램 직접 실행 및 테스트";
+            }
+        }
+    </script>
+</head>
+<body>
+<main>
+    <h1>JavaScript Canvas 통합 실습 분석 문서</h1>
+    <div class="intro">
+        <p>본 문서는 <strong><code>&lt;canvas&gt;</code></strong> 요소와 <strong><code>getContext("2d")</code></strong>를 활용한 2D 그래픽 드로잉, 선형 그라데이션, 텍스트 출력, 좌표 변환(<code>save</code>/<code>translate</code>/<code>rotate</code>/<code>restore</code>), 그리고 <code>requestAnimationFrame()</code> 기반 애니메이션 구조를 분석합니다.</p>
+    </div>
+
+    <h2>1. Canvas 2D 렌더링 및 변환 핵심 원리</h2>
+    <p>HTML <code>&lt;canvas&gt;</code>는 비트맵(픽셀) 기반 그리기 영역이며, 자바스크립트 2D 컨텍스트로 도형 경로, 색상 스타일, 좌표계 변환과 프레임 루프를 제어합니다.</p>
+    <div class="note">
+        <strong>💡 코드 분석 핵심:</strong>
+        <ul>
+            <li><strong>경로(Path) 흐름:</strong> <code>beginPath()</code>로 경로를 시작하고 <code>moveTo()</code>/<code>lineTo()</code>/<code>arc()</code>로 그린 뒤 <code>closePath()</code>로 닫고 <code>fill()</code> 또는 <code>stroke()</code>로 출력합니다.</li>
+            <li><strong>좌표 변환과 상태 격리:</strong> <code>rotate()</code>는 라디안(45도는 <code>Math.PI / 4</code>) 단위를 사용하며, 중심점 기준 회전을 위해 <code>save()</code> → <code>translate()</code> → <code>rotate()</code> → <code>restore()</code> 순서를 따릅니다.</li>
+            <li><strong>애니메이션 제어:</strong> <code>requestAnimationFrame()</code>으로 프레임을 갱신하고, 일시 정지·초기화 시 <code>cancelAnimationFrame()</code>으로 중복 루프를 방지합니다.</li>
+        </ul>
+    </div>
+
+    <h2>2. 원본 HTML 구조 요약</h2>
+    <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;JavaScript Canvas 통합 실습&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;!-- 1. Canvas 기본 구조 (getContext("2d")) --&gt;
+  &lt;!-- 2~5. 사각형(fillRect/strokeRect), 선(moveTo/lineTo/stroke), 원(arc), 삼각형(closePath) --&gt;
+  &lt;!-- 6~7. 선형 그라데이션(createLinearGradient) 및 텍스트(fillText/strokeText) --&gt;
+  &lt;!-- 8. 좌표 이동과 회전(save, translate, rotate, restore) --&gt;
+  &lt;!-- 9. requestAnimationFrame() 이동·회전 애니메이션 (시작/일시 정지/초기화) --&gt;
+  &lt;!-- 10~11. 핵심 문법 요약, 확장 과제 및 통합 HTML 구조 --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <div style="margin-top:15px;">
+        <button type="button" id="toggleBtn" onclick="toggleRunPanel()">▶ 프로그램 직접 실행 및 테스트</button>
+    </div>
+
+    <!-- 라이브 실행 테스트 영역 -->
+    <div id="runPanel" class="run-panel">
+        <h3 style="margin-top:0; color:var(--navy);">실시간 실행 화면</h3>
+
+        <div class="box">
+            <h4 style="margin-top:0; color:var(--blue);">2. 사각형 그리기</h4>
+            <canvas id="live_rectCanvas" width="600" height="190"></canvas>
+        </div>
+
+        <div class="box">
+            <h4 style="margin-top:0; color:var(--blue);">3. 선 그리기</h4>
+            <canvas id="live_lineCanvas" width="600" height="190"></canvas>
+        </div>
+
+        <div class="box">
+            <h4 style="margin-top:0; color:var(--blue);">4. 원 그리기</h4>
+            <canvas id="live_circleCanvas" width="600" height="190"></canvas>
+        </div>
+
+        <div class="box">
+            <h4 style="margin-top:0; color:var(--blue);">5. 삼각형 그리기</h4>
+            <canvas id="live_triangleCanvas" width="600" height="190"></canvas>
+        </div>
+
+        <div class="box">
+            <h4 style="margin-top:0; color:var(--blue);">6. 색상과 그라데이션</h4>
+            <canvas id="live_gradientCanvas" width="600" height="190"></canvas>
+        </div>
+
+        <div class="box">
+            <h4 style="margin-top:0; color:var(--blue);">7. 텍스트 출력</h4>
+            <canvas id="live_textCanvas" width="600" height="190"></canvas>
+        </div>
+
+        <div class="box">
+            <h4 style="margin-top:0; color:var(--blue);">8. 좌표 이동과 회전 (45도 = Math.PI / 4)</h4>
+            <canvas id="live_rotateCanvas" width="600" height="220"></canvas>
+        </div>
+
+        <div class="box">
+            <h4 style="margin-top:0; color:var(--blue);">9. 애니메이션: 움직이고 회전하는 사각형</h4>
+            <canvas id="live_animationCanvas" width="600" height="260"></canvas>
+            <div class="controls">
+                <button type="button" onclick="startLiveAnim()">애니메이션 시작</button>
+                <button type="button" class="secondary" onclick="pauseLiveAnim()">일시 정지</button>
+                <button type="button" class="secondary" onclick="resetLiveAnim()">초기화</button>
+            </div>
+        </div>
+    </div>
+
+    <h2>3. Canvas 2D 주요 API 상세 분석</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>분류</th>
+                <th>문법 / 메서드</th>
+                <th>동작 설명 및 특징</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>컨텍스트</td>
+                <td><code>canvas.getContext("2d")</code></td>
+                <td>2차원 그래픽 렌더링 메서드와 속성을 제공하는 <code>CanvasRenderingContext2D</code> 객체를 반환합니다.</td>
+            </tr>
+            <tr>
+                <td>사각형</td>
+                <td><code>fillRect(x, y, w, h)</code> / <code>strokeRect(x, y, w, h)</code></td>
+                <td>경로 생성 없이 채워진 사각형 또는 테두리 사각형을 바로 그립니다.</td>
+            </tr>
+            <tr>
+                <td>경로·선</td>
+                <td><code>beginPath()</code>, <code>moveTo()</code>, <code>lineTo()</code>, <code>closePath()</code>, <code>stroke()</code></td>
+                <td>연결된 선분 경로를 구성한 뒤 닫고 외곽선을 그립니다.</td>
+            </tr>
+            <tr>
+                <td>원</td>
+                <td><code>arc(x, y, radius, startAngle, endAngle)</code></td>
+                <td>중심 좌표와 반지름, 라디안 시작·종료 각도(전 원은 <code>Math.PI * 2</code>)로 원호를 그립니다.</td>
+            </tr>
+            <tr>
+                <td>그라데이션·텍스트</td>
+                <td><code>createLinearGradient()</code>, <code>fillText()</code>, <code>strokeText()</code></td>
+                <td>선형 색상 전환과 글꼴 지정 채우기·외곽선 텍스트를 출력합니다.</td>
+            </tr>
+            <tr>
+                <td>좌표 변환·상태</td>
+                <td><code>save()</code>, <code>translate(x, y)</code>, <code>rotate(rad)</code>, <code>restore()</code></td>
+                <td>변환 행렬과 스타일 상태를 스택에 저장·복원하여 특정 지점 기준 회전을 구현합니다.</td>
+            </tr>
+            <tr>
+                <td>애니메이션</td>
+                <td><code>requestAnimationFrame()</code> / <code>cancelAnimationFrame()</code></td>
+                <td>브라우저 리페인트 주기에 맞춰 프레임을 갱신하며, <code>clearRect()</code>로 이전 프레임을 지웁니다.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>4. 핵심 정리 및 확장 과제</h2>
+    <ul>
+        <li><strong>상태 저장·복원 습관:</strong> <code>translate()</code>나 <code>rotate()</code> 후 <code>restore()</code>를 호출해야 이후 그리기 좌표가 꼬이지 않음</li>
+        <li><strong>애니메이션 루프 관리:</strong> <code>running</code> 플래그와 <code>cancelAnimationFrame()</code>으로 시작·일시 정지·초기화를 안전하게 제어</li>
+    </ul>
+    <ol>
+        <li>사각형 색상을 무작위로 변경해 보기</li>
+        <li>원과 삼각형에도 회전 애니메이션 적용해 보기</li>
+        <li>반복문으로 여러 사각형을 배치하거나 재귀로 사각형 프랙탈 구현해 보기</li>
+    </ol>
+    <p class="small">학습 포인트: 2D 경로·도형 그리기, 라디안 기반 좌표 변환, <code>requestAnimationFrame()</code> 루프 제어 방식을 익힙니다.</p>
+</main>
+</body>
+</html>
