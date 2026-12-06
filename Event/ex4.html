@@ -3,177 +3,494 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>예제 10-4 노드 트리(Node Tree) 탐색 분석 보고서</title>
+    <title>DOM Node Tree Traversal Dashboard | 예제 10-4 분석</title>
     <style>
-        :root { 
-            --navy: #17324d; 
-            --blue: #1769aa; 
-            --pale: #eef6fc; 
-            --line: #d6e1ea; 
-            --text: #243342; 
+        /* --- CSS 스타일 --- */
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #38bdf8;
+            --accent-secondary: #818cf8;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --repo-bg: #0b111e;
+            --border-color: #334155;
+            --code-bg: #090e1a;
         }
-        * { 
-            box-sizing: border-box; 
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        body { 
-            margin: 0; 
-            font-family: Arial, "Malgun Gothic", sans-serif; 
-            color: var(--text); 
-            line-height: 1.7; 
-            background: #f4f7fa; 
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.65;
+            scroll-behavior: smooth;
         }
-        main { 
-            max-width: 1000px; 
-            margin: 0 auto; 
-            padding: 28px 18px 48px; 
+
+        /* 상단 서브 내비게이션 바 */
+        .repo-nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--repo-bg);
+            border-bottom: 1px solid #1e293b;
+            z-index: 1001;
         }
-        h1 { 
-            color: var(--navy); 
-            font-size: 1.8rem; 
-            margin: 0 0 8px; 
+
+        .repo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 20px;
+            gap: 12px;
+            flex-wrap: wrap;
         }
-        h2 { 
-            color: var(--blue); 
-            font-size: 1.25rem; 
-            margin-top: 30px; 
-            border-bottom: 2px solid var(--line); 
-            padding-bottom: 7px; 
+
+        .repo-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
         }
-        h3 { 
-            color: var(--navy); 
-            font-size: 1.1rem; 
-            margin-top: 20px; 
+
+        .repo-links {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            flex-wrap: wrap;
         }
-        p { 
-            margin: 10px 0; 
+
+        .repo-links a {
+            color: #a5f3fc;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.3s;
         }
-        .intro { 
-            background: white; 
-            border: 1px solid var(--line); 
-            border-radius: 12px; 
-            padding: 18px 20px; 
+
+        .repo-links a:hover {
+            color: var(--text-primary);
+            text-shadow: 0 0 8px var(--accent-color);
         }
-        pre { 
-            overflow-x: auto; 
-            padding: 18px; 
-            border-radius: 10px; 
-            background: #17212b; 
-            color: #f0f5f9; 
-            line-height: 1.55; 
-            font-size: 14px; 
-            white-space: pre; 
+
+        /* 메인 내비게이션 바 */
+        nav {
+            position: fixed;
+            top: 37px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #1e293b;
+            z-index: 1000;
         }
-        code { 
-            font-family: Consolas, "Courier New", monospace; 
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.95rem 20px;
+            gap: 16px;
+            flex-wrap: wrap;
         }
-        .note { 
-            background: var(--pale); 
-            border-left: 4px solid var(--blue); 
-            padding: 12px 15px; 
-            border-radius: 5px; 
-            margin: 10px 0; 
+
+        .brand {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-primary);
+            letter-spacing: 0.3px;
         }
-        table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            background: white; 
-            margin: 12px 0; 
+
+        .brand span {
+            color: var(--accent-color);
         }
-        th, td { 
-            border: 1px solid var(--line); 
-            padding: 10px 12px; 
-            text-align: left; 
-            vertical-align: top; 
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            flex-wrap: wrap;
         }
-        th { 
-            background: #eaf1f7; 
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.3s;
         }
-        button { 
-            border: 0; 
-            border-radius: 8px; 
-            background: var(--blue); 
-            color: white; 
-            padding: 10px 16px; 
-            font-size: 1rem; 
-            cursor: pointer; 
+
+        .nav-links a:hover {
+            color: var(--accent-color);
         }
-        button:hover { 
-            background: #105487; 
+
+        /* 공통 섹션 스타일 */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 130px 20px 80px 20px;
+            border-bottom: 1px solid #1e293b;
         }
-        .run-panel { 
-            display: none; 
-            background: white; 
-            border: 2px solid var(--blue); 
-            border-radius: 10px; 
-            padding: 20px; 
-            margin-top: 15px; 
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
         }
-        .small { 
-            color: #5b6b79; 
-            font-size: .94rem; 
+
+        h1 {
+            font-size: clamp(2.1rem, 4.5vw, 3.3rem);
+            background: linear-gradient(to right, var(--accent-color), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 18px;
+            line-height: 1.25;
         }
-        ul { 
-            padding-left: 20px; 
+
+        h2 {
+            font-size: clamp(1.6rem, 3vw, 2.1rem);
+            color: var(--accent-color);
+            margin-bottom: 18px;
         }
-        li { 
-            margin-bottom: 6px; 
+
+        h3 {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-bottom: 18px;
+        }
+
+        .lead {
+            max-width: 780px;
+            margin: 0 auto 28px;
+        }
+
+        /* 카드 및 그리드 레이아웃 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 28px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-4px);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .card ul {
+            padding-left: 18px;
+            color: var(--text-secondary);
+        }
+
+        .card li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 16px;
+            padding: 18px 22px;
+            text-align: left;
+            margin-top: 24px;
+            color: var(--text-primary);
+        }
+
+        /* 코드 블록 */
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 22px;
+            overflow-x: auto;
+            text-align: left;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        code {
+            font-family: Consolas, "Courier New", monospace;
+            color: #7dd3fc;
+        }
+
+        pre code {
+            color: inherit;
+        }
+
+        /* 인터랙티브 실습 영역 */
+        .sandbox-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 28px;
+            margin-top: 24px;
+            text-align: left;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 10px;
+            background: var(--accent-color);
+            color: #0f172a;
+            font-weight: 700;
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        button:hover {
+            background: #7dd3fc;
+            transform: translateY(-1px);
+        }
+
+        button.secondary {
+            background: #334155;
+            color: var(--text-primary);
+        }
+
+        button.secondary:hover {
+            background: #475569;
+        }
+
+        .demo-list {
+            margin-top: 14px;
+            padding: 14px 20px 14px 36px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+        }
+
+        .demo-list li {
+            padding: 4px 0;
+        }
+
+        .result-box {
+            margin-top: 16px;
+            padding: 16px 20px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .result-box p {
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-size: 0.98rem;
+        }
+
+        .result-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-box b {
+            color: var(--accent-color);
+        }
+
+        /* 표 스타일 */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.7);
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        td {
+            color: var(--text-secondary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            background: var(--repo-bg);
         }
     </style>
-    <script>
-        // 라이브 실행용 함수 (ID 충돌 방지를 위해 접두사 live 사용)
-        function liveNext() {
-            let elem = document.getElementById("live_one").nextElementSibling;
-            document.getElementById("live_next").innerHTML = elem ? elem.innerHTML : "없음";
-        }
-        function livePrevious() {
-            let elem = document.getElementById("live_two").previousElementSibling;
-            document.getElementById("live_prev").innerHTML = elem ? elem.innerHTML : "없음";
-        }
-        function liveChild() {
-            let list = document.getElementById("live_myList");
-            document.getElementById("live_firstC").innerHTML = list.firstElementChild.innerHTML;
-            document.getElementById("live_lastC").innerHTML = list.lastElementChild.innerHTML;
-        }
-
-        // 라이브 실행 패널 토글 함수
-        function toggleRunPanel() {
-            var panel = document.getElementById("runPanel");
-            var btn = document.getElementById("toggleBtn");
-            if (panel.style.display === "none" || panel.style.display === "") {
-                panel.style.display = "block";
-                btn.textContent = "실행 화면 숨기기";
-            } else {
-                panel.style.display = "none";
-                btn.textContent = "▶ 프로그램 직접 실행 및 테스트";
-            }
-        }
-    </script>
 </head>
 <body>
-<main>
-    <h1>예제 10-4: 노드 트리(Node Tree) 탐색 분석 문서</h1>
-    
-    <div class="intro">
-        <p>본 문서는 DOM 트리 구조에서 특정 노드를 기준으로 부모, 자식, 그리고 형제(Sibling) 요소를 상대적으로 찾아가는 <strong>노드 탐색 프로퍼티</strong>의 원리와 활용법을 설명합니다.</p>
+    <!-- 상단 서브 내비게이션 바 -->
+    <div class="repo-nav">
+        <div class="repo-container">
+            <div class="repo-title">EXAMPLE 10-4 // NODE TREE TRAVERSAL</div>
+            <ul class="repo-links">
+                <li><a href="#overview">개요</a></li>
+                <li><a href="#properties">탐색 프로퍼티</a></li>
+                <li><a href="#source">원본 코드</a></li>
+                <li><a href="#sandbox">실시간 테스트</a></li>
+                <li><a href="#summary">요약 및 정리</a></li>
+            </ul>
+        </div>
     </div>
 
-    <h2>1. DOM 노드 트리 탐색 개념 상세 이해</h2>
-    <p>HTML 문서가 브라우저에 의해 파싱되면 계층적인 트리 구조가 완성됩니다. 개발자는 <code>getElementById</code>처럼 직접 ID를 지정해 요소를 찾을 수도 있지만, 특정 요소의 <strong>상대적인 위치(바로 다음 요소, 이전 요소, 첫째 자식 등)</strong>를 기반으로 노드를 탐색해야 할 때가 많습니다.</p>
-    
-    <div class="note">
-        <strong>💡 핵심 포인트 (Node vs Element):</strong> DOM에는 공백이나 줄바꿈을 텍스트 노드로 취급하는 속성(예: <code>nextSibling</code>, <code>firstChild</code>)과, 순수하게 HTML 태그(요소)만을 대상으로 하는 속성(예: <code>nextElementSibling</code>, <code>firstElementChild</code>)이 있습니다. 실무에서는 주로 태그 단위로 제어하기 때문에 후자(`Element`가 붙은 속성)를 주로 사용합니다.
-    </div>
+    <!-- 메인 내비게이션 바 -->
+    <nav>
+        <div class="nav-container">
+            <div class="brand">DOM <span>Node Tree</span> Hub</div>
+            <ul class="nav-links">
+                <li><a href="#overview">개념 이해</a></li>
+                <li><a href="#properties">프로퍼티 종류</a></li>
+                <li><a href="#source">HTML 원본</a></li>
+                <li><a href="#sandbox">실행 테스트</a></li>
+                <li><a href="#summary">상세 분석</a></li>
+            </ul>
+        </div>
+    </nav>
 
-    <h3>1) 주요 탐색 프로퍼티의 종류</h3>
-    <ul>
-        <li><strong><code>nextElementSibling</code></strong>: 현재 요소의 <strong>바로 다음 형제 요소</strong>를 반환합니다. (없으면 <code>null</code>)</li>
-        <li><strong><code>previousElementSibling</code></strong>: 현재 요소의 <strong>바로 이전 형제 요소</strong>를 반환합니다. (없으면 <code>null</code>)</li>
-        <li><strong><code>firstElementChild</code></strong>: 부모 요소의 <strong>첫 번째 자식 요소</strong>를 반환합니다.</li>
-        <li><strong><code>lastElementChild</code></strong>: 부모 요소의 <strong>마지막 자식 요소</strong>를 반환합니다.</li>
-    </ul>
+    <!-- 섹션 1: 개요 -->
+    <section id="overview">
+        <div class="container">
+            <span class="badge">JAVASCRIPT DOM TRAVERSAL</span>
+            <h1>예제 10-4: 노드 트리(Node Tree) 탐색 분석</h1>
+            <p class="lead">
+                DOM 트리 구조에서 기준 노드를 중심으로 다음·이전 형제 요소와 첫 번째·마지막 자식 요소를
+                상대적으로 찾아가는 <strong>노드 탐색 프로퍼티</strong>의 원리와 활용법을 정리한 문서입니다.
+            </p>
 
-    <h2>2. 제공된 HTML 원본 코드</h2>
-    <pre><code>&lt;!DOCTYPE html&gt;
+            <div class="grid">
+                <div class="card">
+                    <span class="badge">RELATIVE POSITION</span>
+                    <h3>상대 위치 기반 탐색</h3>
+                    <p>
+                        <code>getElementById</code>로 직접 지목하지 않고, 기준 요소의 인접 형제나
+                        부모 내부의 첫째·마지막 자식 위치를 따라 노드를 찾습니다.
+                    </p>
+                </div>
+                <div class="card">
+                    <span class="badge">ELEMENT VS NODE</span>
+                    <h3><code>Element</code> 프로퍼티 장점</h3>
+                    <p>
+                        공백·줄바꿈 텍스트 노드까지 포함하는 <code>nextSibling</code>과 달리,
+                        <code>nextElementSibling</code> 등은 순수 태그 요소만 선택해 실무에 적합합니다.
+                    </p>
+                </div>
+                <div class="card">
+                    <span class="badge">NULL SAFETY</span>
+                    <h3>예외 안전 처리</h3>
+                    <p>
+                        탐색 대상 요소가 없을 때 <code>null</code>이 반환되므로, 삼항 연산자
+                        (<code>elem ? elem.innerHTML : "없음"</code>)로 안전하게 출력합니다.
+                    </p>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>💡 핵심 포인트 (Node vs Element):</strong> DOM에는 공백이나 줄바꿈을 텍스트 노드로 취급하는
+                속성(<code>nextSibling</code>, <code>firstChild</code>)과 순수 HTML 태그(요소)만을 대상으로 하는
+                속성(<code>nextElementSibling</code>, <code>firstElementChild</code>)이 있습니다. 태그 단위로 제어할 때는
+                <code>Element</code>가 붙은 속성을 주로 사용합니다.
+            </div>
+        </div>
+    </section>
+
+    <!-- 섹션 2: 탐색 프로퍼티 종류 -->
+    <section id="properties">
+        <div class="container">
+            <span class="badge">TRAVERSAL PROPERTIES</span>
+            <h2>주요 탐색 프로퍼티의 종류</h2>
+            <p class="lead">형제 노드 이동과 자식 노드 접근에 사용되는 핵심 프로퍼티를 역할별로 살펴봅니다.</p>
+
+            <div class="grid">
+                <div class="card">
+                    <span class="badge">SIBLING NAVIGATION</span>
+                    <h3>형제 요소 탐색</h3>
+                    <ul>
+                        <li><code>nextElementSibling</code>: 현재 요소의 <strong>바로 다음 형제 요소</strong>를 반환합니다. (없으면 <code>null</code>)</li>
+                        <li><code>previousElementSibling</code>: 현재 요소의 <strong>바로 이전 형제 요소</strong>를 반환합니다. (없으면 <code>null</code>)</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <span class="badge">CHILD NAVIGATION</span>
+                    <h3>자식 요소 탐색</h3>
+                    <ul>
+                        <li><code>firstElementChild</code>: 부모 요소의 <strong>첫 번째 자식 요소</strong>를 반환합니다.</li>
+                        <li><code>lastElementChild</code>: 부모 요소의 <strong>마지막 자식 요소</strong>를 반환합니다.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 섹션 3: 원본 코드 -->
+    <section id="source">
+        <div class="container">
+            <span class="badge">SOURCE CODE</span>
+            <h2>제공된 HTML 원본 코드</h2>
+            <p class="lead">분석 대상이 된 예제 10-4 HTML 마크업과 <code>next()</code>, <code>previous()</code>, <code>child()</code> 함수 코드입니다.</p>
+
+            <pre><code>&lt;!DOCTYPE html&gt;
 &lt;html&gt;
 &lt;head&gt;
   &lt;link rel="stylesheet" href="style.css"&gt;
@@ -211,71 +528,122 @@
     &lt;input type="button" id="bt3" value="Tree" onclick="child();"&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
-
-    <div style="margin-top: 15px;">
-        <button type="button" id="toggleBtn" onclick="toggleRunPanel()">▶ 프로그램 직접 실행 및 테스트</button>
-    </div>
-
-    <!-- 라이브 실행 테스트 영역 -->
-    <div id="runPanel" class="run-panel">
-        <h3 style="margin-top:0; color:var(--navy);">실시간 실행 화면</h3>
-        <h4 style="margin-top:5px;">Node Tree</h4>
-        <ul id="live_myList">
-            <li id="live_one">사과</li>
-            <li id="live_two">바나나</li>
-        </ul>
-        <p>사과의 nextSibling은 <b id="live_next"></b>입니다.</p>
-        <p>바나나의 previousSibling은 <b id="live_prev"></b>입니다.</p>
-        <p>리스트의 First Child는 <b id="live_firstC"></b>입니다.</p>
-        <p>리스트의 Last Child는 <b id="live_lastC"></b>입니다.</p>
-        <div style="margin-top: 10px;">
-            <input type="button" value="nextSibling" onclick="liveNext();">
-            <input type="button" value="previousSibling" onclick="livePrevious();">
-            <input type="button" value="Tree" onclick="liveChild();">
         </div>
-    </div>
+    </section>
 
-    <h2>3. 노드 트리 탐색 프로퍼티 상세 분석</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>프로퍼티명</th>
-                <th>사용 예시</th>
-                <th>동작 설명 및 특징</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><code>nextElementSibling</code></td>
-                <td><code>document.getElementById("one").nextElementSibling</code></td>
-                <td>기준 요소의 바로 다음에 위치한 형제 태그(요소)를 선택합니다. <code>&lt;li id="one"&gt;사과&lt;/li&gt;</code>의 다음 요소인 <code>&lt;li&gt;바나나&lt;/li&gt;</code>를 가리킵니다.</td>
-            </tr>
-            <tr>
-                <td><code>previousElementSibling</code></td>
-                <td><code>document.getElementById("two").previousElementSibling</code></td>
-                <td>기준 요소의 바로 이전 형제 태그(요소)를 선택합니다. <code>&lt;li id="two"&gt;바나나&lt;/li&gt;</code>의 이전 요소인 <code>&lt;li&gt;사과&lt;/li&gt;</code>를 가리킵니다.</td>
-            </tr>
-            <tr>
-                <td><code>firstElementChild</code></td>
-                <td><code>list.firstElementChild</code></td>
-                <td>부모 요소 내부의 <strong>첫 번째 자식 요소</strong>를 반환합니다. <code>&lt;ul id="myList"&gt;</code>의 첫 자식인 "사과"를 선택합니다.</td>
-            </tr>
-            <tr>
-                <td><code>lastElementChild</code></td>
-                <td><code>list.lastElementChild</code></td>
-                <td>부모 요소 내부의 <strong>마지막 자식 요소</strong>를 반환합니다. <code>&lt;ul id="myList"&gt;</code>의 마지막 자식인 "바나나"를 선택합니다.</td>
-            </tr>
-        </tbody>
-    </table>
+    <!-- 섹션 4: 실시간 실행 테스트 -->
+    <section id="sandbox">
+        <div class="container">
+            <span class="badge">LIVE INTERACTIVE DEMO</span>
+            <h2>프로그램 직접 실행 및 테스트</h2>
+            <p class="lead">버튼을 눌러 형제 요소와 자식 요소 탐색 결과가 화면에 출력되는 과정을 직접 확인해 보세요.</p>
 
-    <h2>핵심 정리</h2>
-    <ul>
-        <li><strong>형제 탐색:</strong> <code>nextElementSibling</code>(다음), <code>previousElementSibling</code>(이전)으로 인접 요소 이동</li>
-        <li><strong>자식 탐색:</strong> <code>firstElementChild</code>(첫째), <code>lastElementChild</code>(막내)로 부모 안의 자식 요소 접근</li>
-        <li><strong>안전성:</strong> 탐색 결과 대상이 없을 경우 <code>null</code>을 반환하므로 삼항 연산자(<code>elem ? ... : "없음"</code>) 등을 활용해 예외 처리를 해주는 것이 안전함</li>
-    </ul>
+            <div class="sandbox-card">
+                <h3>Node Tree</h3>
+                <ul id="live_myList" class="demo-list">
+                    <li id="live_one">사과</li>
+                    <li id="live_two">바나나</li>
+                </ul>
 
-    <p class="small" style="margin-top: 30px;">학습 포인트: ID나 클래스 없이도 DOM 트리의 상대적 위치 관계를 이용해 원하는 요소를 정확하게 찾아내는 탐색 기법을 익힙니다.</p>
-</main>
+                <div class="result-box">
+                    <p>사과의 nextSibling은 <b id="live_next">-</b>입니다.</p>
+                    <p>바나나의 previousSibling은 <b id="live_prev">-</b>입니다.</p>
+                    <p>리스트의 First Child는 <b id="live_firstC">-</b>입니다.</p>
+                    <p>리스트의 Last Child는 <b id="live_lastC">-</b>입니다.</p>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" onclick="liveNext()">nextSibling</button>
+                    <button type="button" onclick="livePrevious()">previousSibling</button>
+                    <button type="button" onclick="liveChild()">Tree</button>
+                    <button type="button" class="secondary" onclick="liveReset()">결과 초기화</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 섹션 5: 상세 분석 및 핵심 정리 -->
+    <section id="summary">
+        <div class="container">
+            <span class="badge">DETAILED ANALYSIS & SUMMARY</span>
+            <h2>노드 트리 탐색 프로퍼티 상세 분석</h2>
+            <p class="lead">각 프로퍼티의 동작 설명과 학습 핵심 포인트를 한눈에 정리했습니다.</p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>프로퍼티명</th>
+                            <th>사용 예시</th>
+                            <th>동작 설명 및 특징</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>nextElementSibling</code></td>
+                            <td><code>document.getElementById("one").nextElementSibling</code></td>
+                            <td>기준 요소의 바로 다음에 위치한 형제 태그(요소)를 선택합니다. <code>&lt;li id="one"&gt;사과&lt;/li&gt;</code>의 다음 요소인 <code>&lt;li&gt;바나나&lt;/li&gt;</code>를 가리킵니다.</td>
+                        </tr>
+                        <tr>
+                            <td><code>previousElementSibling</code></td>
+                            <td><code>document.getElementById("two").previousElementSibling</code></td>
+                            <td>기준 요소의 바로 이전 형제 태그(요소)를 선택합니다. <code>&lt;li id="two"&gt;바나나&lt;/li&gt;</code>의 이전 요소인 <code>&lt;li&gt;사과&lt;/li&gt;</code>를 가리킵니다.</td>
+                        </tr>
+                        <tr>
+                            <td><code>firstElementChild</code></td>
+                            <td><code>list.firstElementChild</code></td>
+                            <td>부모 요소 내부의 <strong>첫 번째 자식 요소</strong>를 반환합니다. <code>&lt;ul id="myList"&gt;</code>의 첫 자식인 "사과"를 선택합니다.</td>
+                        </tr>
+                        <tr>
+                            <td><code>lastElementChild</code></td>
+                            <td><code>list.lastElementChild</code></td>
+                            <td>부모 요소 내부의 <strong>마지막 자식 요소</strong>를 반환합니다. <code>&lt;ul id="myList"&gt;</code>의 마지막 자식인 "바나나"를 선택합니다.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <span class="badge">KEY SUMMARY</span>
+                    <h3>핵심 정리</h3>
+                    <ul>
+                        <li><strong>형제 탐색:</strong> <code>nextElementSibling</code>(다음), <code>previousElementSibling</code>(이전)으로 인접 요소 이동</li>
+                        <li><strong>자식 탐색:</strong> <code>firstElementChild</code>(첫째), <code>lastElementChild</code>(막내)로 부모 안의 자식 요소 접근</li>
+                        <li><strong>안전성:</strong> 탐색 대상이 없을 경우 <code>null</code>을 반환하므로 삼항 연산자(<code>elem ? ... : "없음"</code>) 등으로 예외 처리 권장</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        예제 10-4 노드 트리(Node Tree) 탐색 분석 보고서 · DOM 트리의 상대적 위치 관계를 이용한 요소 탐색 기법 학습
+    </footer>
+
+    <script>
+        function liveNext() {
+            let elem = document.getElementById("live_one").nextElementSibling;
+            document.getElementById("live_next").innerHTML = elem ? elem.innerHTML : "없음";
+        }
+
+        function livePrevious() {
+            let elem = document.getElementById("live_two").previousElementSibling;
+            document.getElementById("live_prev").innerHTML = elem ? elem.innerHTML : "없음";
+        }
+
+        function liveChild() {
+            let list = document.getElementById("live_myList");
+            document.getElementById("live_firstC").innerHTML = list.firstElementChild.innerHTML;
+            document.getElementById("live_lastC").innerHTML = list.lastElementChild.innerHTML;
+        }
+
+        function liveReset() {
+            document.getElementById("live_next").innerHTML = "-";
+            document.getElementById("live_prev").innerHTML = "-";
+            document.getElementById("live_firstC").innerHTML = "-";
+            document.getElementById("live_lastC").innerHTML = "-";
+        }
+    </script>
 </body>
 </html>
