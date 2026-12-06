@@ -3,90 +3,484 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>예제 10-7 & 10-8 이벤트 핸들러 통합 분석 문서</title>
+    <title>Event Handlers Dashboard | 예제 10-7 & 10-8 분석</title>
     <style>
-        :root { --navy:#17324d; --blue:#1769aa; --pale:#eef6fc; --line:#d6e1ea; --text:#243342; }
-        * { box-sizing:border-box; }
-        body { margin:0; font-family:Arial,"Malgun Gothic",sans-serif; color:var(--text); line-height:1.7; background:#f4f7fa; }
-        main { max-width:1000px; margin:0 auto; padding:28px 18px 48px; }
-        h1 { color:var(--navy); font-size:1.8rem; margin:0 0 8px; }
-        h2 { color:var(--blue); font-size:1.25rem; margin-top:30px; border-bottom:2px solid var(--line); padding-bottom:7px; }
-        h3 { color:var(--navy); font-size:1.1rem; margin-top:20px; }
-        p { margin:10px 0; }
-        .intro { background:white; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
-        pre { overflow-x:auto; padding:18px; border-radius:10px; background:#17212b; color:#f0f5f9; line-height:1.55; font-size:14px; white-space:pre; }
-        code { font-family:Consolas,"Courier New",monospace; }
-        .note { background:var(--pale); border-left:4px solid var(--blue); padding:12px 15px; border-radius:5px; margin: 10px 0; }
-        table { width:100%; border-collapse:collapse; background:white; margin:12px 0; }
-        th,td { border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
-        th { background:#eaf1f7; }
-        button { border:0; border-radius:8px; background:var(--blue); color:white; padding:10px 16px; font-size:1rem; cursor:pointer; margin-top: 5px; }
-        button:hover { background:#105487; }
-        .run-panel { display:none; background:white; border:2px solid var(--blue); border-radius:10px; padding:20px; margin-top:15px; }
-        .small { color:#5b6b79; font-size:.94rem; }
-        ul { padding-left: 20px; }
-        li { margin-bottom: 6px; }
+        /* --- CSS 스타일 --- */
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #38bdf8;
+            --accent-secondary: #818cf8;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --repo-bg: #0b111e;
+            --border-color: #334155;
+            --code-bg: #090e1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.65;
+            scroll-behavior: smooth;
+        }
+
+        /* 상단 서브 내비게이션 바 */
+        .repo-nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--repo-bg);
+            border-bottom: 1px solid #1e293b;
+            z-index: 1001;
+        }
+
+        .repo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .repo-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+
+        .repo-links {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .repo-links a {
+            color: #a5f3fc;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .repo-links a:hover {
+            color: var(--text-primary);
+            text-shadow: 0 0 8px var(--accent-color);
+        }
+
+        /* 메인 내비게이션 바 */
+        nav {
+            position: fixed;
+            top: 37px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #1e293b;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.95rem 20px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-primary);
+            letter-spacing: 0.3px;
+        }
+
+        .brand span {
+            color: var(--accent-color);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-color);
+        }
+
+        /* 공통 섹션 스타일 */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 130px 20px 80px 20px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: clamp(2.1rem, 4.5vw, 3.3rem);
+            background: linear-gradient(to right, var(--accent-color), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 18px;
+            line-height: 1.25;
+        }
+
+        h2 {
+            font-size: clamp(1.6rem, 3vw, 2.1rem);
+            color: var(--accent-color);
+            margin-bottom: 18px;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-bottom: 18px;
+        }
+
+        .lead {
+            max-width: 780px;
+            margin: 0 auto 28px;
+        }
+
+        /* 카드 및 그리드 레이아웃 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 28px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-4px);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .card ul {
+            padding-left: 18px;
+            color: var(--text-secondary);
+        }
+
+        .card li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 16px;
+            padding: 18px 22px;
+            text-align: left;
+            margin-top: 24px;
+            color: var(--text-primary);
+        }
+
+        .highlight-box ul {
+            margin-top: 10px;
+            padding-left: 20px;
+            color: var(--text-secondary);
+        }
+
+        .highlight-box li {
+            margin-bottom: 6px;
+        }
+
+        /* 코드 블록 */
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 22px;
+            overflow-x: auto;
+            text-align: left;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        code {
+            font-family: Consolas, "Courier New", monospace;
+            color: #7dd3fc;
+        }
+
+        pre code {
+            color: inherit;
+        }
+
+        /* 인터랙티브 실습 영역 */
+        .sandbox-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 28px;
+            margin-top: 24px;
+            text-align: left;
+        }
+
+        .demo-stage {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 14px;
+        }
+
+        .text-input {
+            width: 100%;
+            max-width: 360px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .text-input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .feedback-msg {
+            margin-top: 10px;
+            font-size: 0.95rem;
+            color: var(--accent-color);
+        }
+
+        .mouse-box {
+            text-align: center;
+            border: 2px solid #f87171;
+            padding: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            background: rgba(15, 23, 42, 0.7);
+            color: var(--text-primary);
+            margin-top: 12px;
+            transition: 0.2s;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 10px;
+            background: var(--accent-color);
+            color: #0f172a;
+            font-weight: 700;
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        button:hover {
+            background: #7dd3fc;
+            transform: translateY(-1px);
+        }
+
+        button.secondary {
+            background: #334155;
+            color: var(--text-primary);
+        }
+
+        button.secondary:hover {
+            background: #475569;
+        }
+
+        /* 표 스타일 */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.7);
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        td {
+            color: var(--text-secondary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            background: var(--repo-bg);
+        }
     </style>
-    <script>
-        // 분석 문서 내 통합 라이브 테스트용 함수
-        function liveChangeText() {
-            var x = document.getElementById("live_txt").value;
-            document.getElementById("live_txt").value = x.toUpperCase(); 
-            var y = x.length; 
-
-            if (y < 10) {
-                alert(y + "자 입력됨. 10자 이상 입력하세요!");
-            } else {
-                alert("올바른 입력입니다.");
-            }
-        }
-
-        function liveMouseOver() {
-            var target = document.getElementById("live_mouse");
-            target.innerHTML = "onMouseOut()";
-            target.style.border = "2px solid blue";
-        }
-
-        function liveMouseOut() {
-            var target = document.getElementById("live_mouse");
-            target.innerHTML = "onMouseOver()";
-            target.style.border = "2px solid red";
-        }
-
-        // 라이브 실행 패널 토글 함수
-        function toggleRunPanel() {
-            var panel = document.getElementById("runPanel");
-            var btn = document.getElementById("toggleBtn");
-            if (panel.style.display === "none" || panel.style.display === "") {
-                panel.style.display = "block";
-                btn.textContent = "실행 화면 숨기기";
-            } else {
-                panel.style.display = "none";
-                btn.textContent = "▶ 병합 프로그램 직접 실행 및 테스트";
-            }
-        }
-    </script>
 </head>
 <body>
-<main>
-    <h1>예제 10-7 &amp; 10-8: 사용자 입력 및 마우스 이벤트 핸들러 통합 분석 문서</h1>
-    <div class="intro">
-        <p>본 문서는 폼 요소의 값 변경을 감지하는 <strong><code>onchange</code> 이벤트</strong>와 마우스 포인터의 진입·이탈을 감지하는 <strong><code>onmouseover</code>/<code>onmouseout</code> 이벤트</strong>의 동작 원리와 문자열·스타일 제어 기법을 설명합니다.</p>
+    <!-- 상단 서브 내비게이션 바 -->
+    <div class="repo-nav">
+        <div class="repo-container">
+            <div class="repo-title">EXAMPLE 10-7 &amp; 10-8 // INPUT &amp; MOUSE EVENTS</div>
+            <ul class="repo-links">
+                <li><a href="#overview">개요</a></li>
+                <li><a href="#source">병합 코드</a></li>
+                <li><a href="#sandbox">실시간 테스트</a></li>
+                <li><a href="#api">상세 분석</a></li>
+                <li><a href="#summary">핵심 정리</a></li>
+            </ul>
+        </div>
     </div>
 
-    <h2>1. 이벤트 핸들러 개념 및 통합 개요</h2>
-    
-    <p>웹 인터페이스에서 사용자의 입력값 검증과 시각적 피드백은 사용자 경험(UX)을 결정하는 핵심 요소입니다.</p>
-    <div class="note">
-        <strong>💡 핵심 포인트:</strong> 
-        <ul>
-            <li><strong><code>onchange</code></strong>: 입력 필드의 값이 바뀌고 포커스가 벗어날 때(또는 엔터 입력 시) 발생하여 유효성 검사 및 데이터 가공에 사용됩니다.</li>
-            <li><strong><code>onmouseover</code> / <code>onmouseout</code></strong>: 마우스 커서가 특정 영역에 올라가거나 벗어날 때 발생하여 동적인 UI 효과를 제공합니다.</li>
-        </ul>
-    </div>
+    <!-- 메인 내비게이션 바 -->
+    <nav>
+        <div class="nav-container">
+            <div class="brand">DOM <span>Events 10-7·10-8</span> Hub</div>
+            <ul class="nav-links">
+                <li><a href="#overview">이벤트 개요</a></li>
+                <li><a href="#source">원본 코드</a></li>
+                <li><a href="#sandbox">실행 테스트</a></li>
+                <li><a href="#api">메서드 분석</a></li>
+                <li><a href="#summary">정리</a></li>
+            </ul>
+        </div>
+    </nav>
 
-    <h2>2. 병합된 HTML 원본 코드</h2>
-    <pre><code>&lt;!DOCTYPE html&gt;
+    <!-- 섹션 1: 개요 -->
+    <section id="overview">
+        <div class="container">
+            <span class="badge">ONCHANGE &amp; MOUSE EVENTS</span>
+            <h1>예제 10-7 &amp; 10-8: 사용자 입력 및 마우스 이벤트 분석</h1>
+            <p class="lead">
+                폼 요소의 값 변경을 감지하는 <code>onchange</code> 이벤트와 마우스 포인터의 진입·이탈을 감지하는
+                <code>onmouseover</code>/<code>onmouseout</code> 이벤트의 동작 원리와 문자열·스타일 제어 기법을
+                다룬 통합 분석 문서입니다.
+            </p>
+
+            <div class="grid">
+                <div class="card">
+                    <span class="badge">EXAMPLE 10-7</span>
+                    <h3><code>onchange</code> 입력 제어</h3>
+                    <p>
+                        입력 필드 값이 바뀌고 포커스가 벗어나거나 엔터를 누를 때 실행되어,
+                        대문자 변환(<code>toUpperCase()</code>)과 글자 수(<code>length</code>) 검사를 수행합니다.
+                    </p>
+                </div>
+                <div class="card">
+                    <span class="badge">EXAMPLE 10-8</span>
+                    <h3><code>onmouseover</code> / <code>onmouseout</code></h3>
+                    <p>
+                        마우스 커서가 요소 영역에 들어오거나 나갈 때 텍스트와 테두리 스타일(<code>style.border</code>)을
+                        실시간으로 전환합니다.
+                    </p>
+                </div>
+                <div class="card">
+                    <span class="badge">UX FEEDBACK</span>
+                    <h3>입력 검증과 시각 반응</h3>
+                    <p>
+                        웹 인터페이스에서 입력값 검증과 마우스 반응형 UI 피드백을 결합해 사용자 경험을 높입니다.
+                    </p>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>💡 핵심 포인트:</strong>
+                <ul>
+                    <li><strong><code>onchange</code></strong>: 입력 필드의 값이 바뀌고 포커스가 벗어날 때(또는 엔터 입력 시) 발생하여 유효성 검사 및 데이터 가공에 사용됩니다.</li>
+                    <li><strong><code>onmouseover</code> / <code>onmouseout</code></strong>: 마우스 커서가 특정 영역에 올라가거나 벗어날 때 발생하여 동적인 UI 효과를 제공합니다.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 섹션 2: 병합된 원본 코드 -->
+    <section id="source">
+        <div class="container">
+            <span class="badge">MERGED SOURCE CODE</span>
+            <h2>병합된 HTML 원본 코드</h2>
+            <p class="lead">예제 10-7(<code>changeText()</code>)과 예제 10-8(<code>mouseOver()</code>, <code>mouseOut()</code>)을 합친 전체 HTML 코드입니다.</p>
+
+            <pre><code>&lt;!DOCTYPE html&gt;
 &lt;html&gt;
 &lt;head&gt;
   &lt;link rel="stylesheet" href="style.css"&gt;
@@ -136,73 +530,145 @@
   &lt;/h3&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
+        </div>
+    </section>
 
-    <div style="margin-top: 15px;">
-        <button type="button" id="toggleBtn" onclick="toggleRunPanel()">▶ 병합 프로그램 직접 실행 및 테스트</button>
-    </div>
+    <!-- 섹션 3: 실시간 실행 테스트 -->
+    <section id="sandbox">
+        <div class="container">
+            <span class="badge">LIVE INTERACTIVE DEMO</span>
+            <h2>병합 프로그램 직접 실행 및 테스트</h2>
+            <p class="lead">입력창에 값을 입력한 뒤 엔터 또는 포커스 이동을 시도하고, 아래 박스에 마우스를 올렸다가 빼 보세요.</p>
 
-    <!-- 라이브 실행 테스트 영역 -->
-    <div id="runPanel" class="run-panel">
-        <h3 style="margin-top:0; color:var(--navy);">실시간 실행 화면</h3>
-        
-        <h3 style="text-align:center;">onchange() 이벤트 예제</h3>
-        <p>소문자로 입력한 후, 엔터를 누르거나 포커스를 이동해 보세요.</p>
-        <input type="text" id="live_txt" size="20" onchange="liveChangeText();" placeholder="여기에 입력하세요">
+            <div class="sandbox-card">
+                <h3>실시간 실행 화면</h3>
+                <div class="demo-stage">
+                    <h3 style="text-align:center; margin-bottom: 10px;">onchange() 이벤트 예제</h3>
+                    <p style="margin-bottom: 10px;">소문자로 입력한 후, 엔터를 누르거나 포커스를 이동해 보세요.</p>
+                    <input type="text" id="live_txt" class="text-input" onchange="liveChangeText();" placeholder="여기에 입력하세요">
+                    <p id="live_feedback" class="feedback-msg">입력 대기 중입니다. (10자 이상 권장)</p>
 
-        <hr style="margin: 25px 0; border: 0; border-top: 1px dashed var(--line);">
+                    <h3 style="margin-top: 22px;">마우스를 올려놓으세요 (아래 박스에 마우스 오버 테스트)</h3>
+                    <div id="live_mouse" class="mouse-box" onmouseover="liveMouseOver()" onmouseout="liveMouseOut()">
+                        onMouseOver()
+                    </div>
+                </div>
 
-        <h3 style="margin-top:10px;">마우스를 올려놓으세요 (아래 박스에 호버링 테스트)</h3>
-        <h3 id="live_mouse" style="text-align:center; border:2px solid red; padding: 15px; cursor: pointer; background: #fdfdfd;"
-            onmouseover="liveMouseOver()" onmouseout="liveMouseOut()">
-          onMouseOver()
-        </h3>
-    </div>
+                <div class="btn-group">
+                    <button type="button" onclick="liveChangeText()">입력값 검사 실행</button>
+                    <button type="button" class="secondary" onclick="liveReset()">초기화</button>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <h2>3. 주요 함수 및 메서드 상세 분석</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>이벤트 / 메서드</th>
-                <th>관련 코드</th>
-                <th>동작 설명 및 특징</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><code>onchange</code> 이벤트</td>
-                <td><code>onchange="changeText();"</code></td>
-                <td>입력 필드의 값이 변경된 후, 사용자가 포커스를 다른 곳으로 이동하거나 <strong>엔터(Enter) 키를 누를 때</strong> 트리거되어 함수를 실행합니다.</td>
-            </tr>
-            <tr>
-                <td><code>toUpperCase()</code></td>
-                <td><code>x.toUpperCase()</code></td>
-                <td>입력받은 문자열의 모든 영문 소문자를 <strong>대문자로 변환</strong>하여 다시 입력창에 반영합니다.</td>
-            </tr>
-            <tr>
-                <td><code>length</code> 속성</td>
-                <td><code>var y = x.length;</code></td>
-                <td>문자열의 총 글자 수를 숫자로 반환하여 조건문(10자 이상 여부) 검사에 활용합니다.</td>
-            </tr>
-            <tr>
-                <td><code>onmouseover</code> / <code>onmouseout</code></td>
-                <td><code>onmouseover="..." onmouseout="..."</code></td>
-                <td>마우스 커서가 해당 요소 영역 안으로 들어올 때(Over)와 밖으로 빠져나갈 때(Out) 각각 다른 동작을 수행하여 직관적인 인터랙션을 구현합니다.</td>
-            </tr>
-            <tr>
-                <td>스타일 동적 변경</td>
-                <td><code>target.style.border = "..."</code></td>
-                <td>요소의 테두리 색상이나 모양을 스크립트로 실시간으로 갱신하여 시각적 변화를 줍니다.</td>
-            </tr>
-        </tbody>
-    </table>
+    <!-- 섹션 4: 상세 분석 -->
+    <section id="api">
+        <div class="container">
+            <span class="badge">DETAILED ANALYSIS</span>
+            <h2>주요 함수 및 메서드 상세 분석</h2>
+            <p class="lead">입력값 가공·검증과 마우스 포인터 반응에 쓰인 주요 이벤트 및 속성을 정리했습니다.</p>
 
-    <h2>핵심 정리</h2>
-    <ul>
-        <li><strong>입력값 제어 (<code>onchange</code>):</strong> 폼 데이터 완성 시점에 값을 가공(대문자 변환)하고 유효성을 검증(길이 체크)</li>
-        <li><strong>마우스 반응 (<code>onmouseover</code>/<code>onmouseout</code>):</strong> 포인터 위치에 따라 콘텐츠와 스타일을 동적으로 토글</li>
-        <li><strong>통합 인터랙션:</strong> 사용자 입력과 시각적 피드백을 웹 페이지에 구현하는 대표적인 DOM 이벤트 모델</li>
-    </ul>
-    <p class="small">학습 포인트: 폼 입력 제어 이벤트와 마우스 포인터 인터랙션 이벤트를 결합하여 다양한 사용자 행동 패턴에 대응하는 웹 스크립트 작성법을 익힙니다.</p>
-</main>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>이벤트 / 메서드</th>
+                            <th>관련 코드</th>
+                            <th>동작 설명 및 특징</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>onchange</code> 이벤트</td>
+                            <td><code>onchange="changeText();"</code></td>
+                            <td>입력 필드의 값이 변경된 후, 사용자가 포커스를 다른 곳으로 이동하거나 <strong>엔터(Enter) 키를 누를 때</strong> 트리거되어 함수를 실행합니다.</td>
+                        </tr>
+                        <tr>
+                            <td><code>toUpperCase()</code></td>
+                            <td><code>x.toUpperCase()</code></td>
+                            <td>입력받은 문자열의 모든 영문 소문자를 <strong>대문자로 변환</strong>하여 다시 입력창에 반영합니다.</td>
+                        </tr>
+                        <tr>
+                            <td><code>length</code> 속성</td>
+                            <td><code>var y = x.length;</code></td>
+                            <td>문자열의 총 글자 수를 숫자로 반환하여 조건문(10자 이상 여부) 검사에 활용합니다.</td>
+                        </tr>
+                        <tr>
+                            <td><code>onmouseover</code> / <code>onmouseout</code></td>
+                            <td><code>onmouseover="..." onmouseout="..."</code></td>
+                            <td>마우스 커서가 해당 요소 영역 안으로 들어올 때(Over)와 밖으로 빠져나갈 때(Out) 각각 다른 동작을 수행하여 직관적인 인터랙션을 구현합니다.</td>
+                        </tr>
+                        <tr>
+                            <td>스타일 동적 변경</td>
+                            <td><code>target.style.border = "..."</code></td>
+                            <td>요소의 테두리 색상이나 모양을 스크립트로 실시간 갱신하여 시각적 변화를 줍니다.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 섹션 5: 핵심 정리 -->
+    <section id="summary">
+        <div class="container">
+            <span class="badge">KEY SUMMARY</span>
+            <h2>핵심 정리</h2>
+            <p class="lead">폼 입력 제어 이벤트와 마우스 인터랙션 이벤트의 핵심 포인트를 요약했습니다.</p>
+
+            <div class="grid">
+                <div class="card">
+                    <span class="badge">SUMMARY</span>
+                    <h3>학습 포인트 요약</h3>
+                    <ul>
+                        <li><strong>입력값 제어 (<code>onchange</code>):</strong> 폼 데이터 완성 시점에 값을 가공(대문자 변환)하고 유효성을 검증(길이 체크)</li>
+                        <li><strong>마우스 반응 (<code>onmouseover</code>/<code>onmouseout</code>):</strong> 포인터 위치에 따라 콘텐츠와 스타일을 동적으로 토글</li>
+                        <li><strong>통합 인터랙션:</strong> 사용자 입력과 시각적 피드백을 웹 페이지에 구현하는 대표적인 DOM 이벤트 모델</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        예제 10-7 &amp; 10-8 사용자 입력 및 마우스 이벤트 핸들러 통합 분석 문서 · 다양한 사용자 행동 패턴 대응 스크립트 학습
+    </footer>
+
+    <script>
+        function liveChangeText() {
+            var inputEl = document.getElementById("live_txt");
+            var x = inputEl.value;
+            inputEl.value = x.toUpperCase();
+            var y = x.length;
+            var msgEl = document.getElementById("live_feedback");
+
+            if (y < 10) {
+                msgEl.textContent = y + "자 입력됨. 10자 이상 입력하세요!";
+                alert(y + "자 입력됨. 10자 이상 입력하세요!");
+            } else {
+                msgEl.textContent = y + "자 입력됨. 올바른 입력입니다.";
+                alert("올바른 입력입니다.");
+            }
+        }
+
+        function liveMouseOver() {
+            var target = document.getElementById("live_mouse");
+            target.innerHTML = "onMouseOut()";
+            target.style.border = "2px solid #38bdf8";
+        }
+
+        function liveMouseOut() {
+            var target = document.getElementById("live_mouse");
+            target.innerHTML = "onMouseOver()";
+            target.style.border = "2px solid #f87171";
+        }
+
+        function liveReset() {
+            document.getElementById("live_txt").value = "";
+            document.getElementById("live_feedback").textContent = "입력 대기 중입니다. (10자 이상 권장)";
+            liveMouseOut();
+        }
+    </script>
 </body>
 </html>
