@@ -1,1 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>예제 10-9: onMouseDown() / onMouseUp() 이벤트 분석 문서</title>
+    <style>
+        :root { --navy:#17324d; --blue:#1769aa; --pale:#eef6fc; --line:#d6e1ea; --text:#243342; }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family:Arial,"Malgun Gothic",sans-serif; color:var(--text); line-height:1.7; background:#f4f7fa; }
+        main { max-width:1000px; margin:0 auto; padding:28px 18px 48px; }
+        h1 { color:var(--navy); font-size:1.8rem; margin:0 0 8px; }
+        h2 { color:var(--blue); font-size:1.25rem; margin-top:30px; border-bottom:2px solid var(--line); padding-bottom:7px; }
+        h3 { color:var(--navy); font-size:1.1rem; margin-top:20px; }
+        p { margin:10px 0; }
+        .intro { background:white; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+        pre { overflow-x:auto; padding:18px; border-radius:10px; background:#17212b; color:#f0f5f9; line-height:1.55; font-size:14px; white-space:pre; }
+        code { font-family:Consolas,"Courier New",monospace; }
+        .note { background:var(--pale); border-left:4px solid var(--blue); padding:12px 15px; border-radius:5px; margin: 10px 0; }
+        table { width:100%; border-collapse:collapse; background:white; margin:12px 0; }
+        th,td { border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
+        th { background:#eaf1f7; }
+        button { border:0; border-radius:8px; background:var(--blue); color:white; padding:10px 16px; font-size:1rem; cursor:pointer; margin-top: 5px; }
+        button:hover { background:#105487; }
+        .run-panel { display:none; background:white; border:2px solid var(--blue); border-radius:10px; padding:20px; margin-top:15px; }
+        .small { color:#5b6b79; font-size:.94rem; }
+        ul { padding-left: 20px; }
+        li { margin-bottom: 6px; }
+    </style>
+    <script>
+        // 라이브 테스트용 함수
+        function liveMouseDown() {
+            var target = document.getElementById("live_mouse");
+            target.innerHTML = "onMouseDown()";
+            target.style.border = "2px solid blue";
+        }
 
+        function liveMouseUp() {
+            var target = document.getElementById("live_mouse");
+            target.innerHTML = "onMouseUp()";
+            target.style.border = "2px solid red";
+        }
+
+        // 라이브 실행 패널 토글 함수
+        function toggleRunPanel() {
+            var panel = document.getElementById("runPanel");
+            var btn = document.getElementById("toggleBtn");
+            if (panel.style.display === "none" || panel.style.display === "") {
+                panel.style.display = "block";
+                btn.textContent = "실행 화면 숨기기";
+            } else {
+                panel.style.display = "none";
+                btn.textContent = "▶ 예제 프로그램 직접 실행 및 테스트";
+            }
+        }
+    </script>
+</head>
+<body>
+<main>
+    <h1>예제 10-9: 마우스 클릭 동작(onmousedown / onmouseup) 분석 문서</h1>
+    <div class="intro">
+        <p>본 문서는 마우스 버튼을 누르는 순간을 감지하는 <strong><code>onmousedown</code> 이벤트</strong>와 눌렀던 버튼을 떼는 순간을 감지하는 <strong><code>onmouseup</code> 이벤트</strong>의 동작 원리 및 DOM 스타일·텍스트 제어 기법을 설명합니다.</p>
+    </div>
+
+    <h2>1. 이벤트 핸들러 개념 및 동작 원리</h2>
+    <p>일반적인 <code>onclick</code> 이벤트는 마우스를 눌렀다가 뗄 때 한 번 실행되지만, <code>onmousedown</code>과 <code>onmouseup</code>을 분리해 사용하면 사용자의 클릭 과정을 세밀하게 제어할 수 있습니다.</p>
+    <div class="note">
+        <strong>💡 핵심 포인트:</strong> 
+        <ul>
+            <li><strong><code>onmousedown</code></strong>: 대상 요소 위에서 마우스 버튼을 <strong>누르는 즉시</strong> 발생합니다. (버튼을 떼기 전 상태)</li>
+            <li><strong><code>onmouseup</code></strong>: 누르고 있던 마우스 버튼을 <strong>놓는(떼는) 순간</strong> 발생하여 원래 상태로 복원하거나 후속 작업을 처리합니다.</li>
+        </ul>
+    </div>
+
+    <h2>2. HTML 원본 코드</h2>
+    <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;예제 10-9 onMouseDown()/onMouseUp()&lt;/title&gt;
+  &lt;script&gt;
+    function mouseDown() {
+      var target = document.getElementById("mouse");
+      target.innerHTML = "onMouseDown()";
+      target.style.border = "2px solid blue";
+    }
+
+    function mouseUp() {
+      var target = document.getElementById("mouse");
+      target.innerHTML = "onMouseUp()";
+      target.style.border = "2px solid red";
+    }
+  &lt;/script&gt;
+&lt;/head&gt;
+&lt;body id="main"&gt;
+  &lt;h3 id="bttn"&gt;마우스를 누르고 놓아보세요&lt;/h3&gt;
+  &lt;h3 id="mouse"
+      style="text-align:center; border:2px solid red;"
+      onmousedown="mouseDown()" onmouseup="mouseUp()"&gt;
+    onMouseUp()
+  &lt;/h3&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <div style="margin-top: 15px;">
+        <button type="button" id="toggleBtn" onclick="toggleRunPanel()">▶ 예제 프로그램 직접 실행 및 테스트</button>
+    </div>
+
+    <!-- 라이브 실행 테스트 영역 -->
+    <div id="runPanel" class="run-panel">
+        <h3 style="margin-top:0; color:var(--navy);">실시간 실행 화면</h3>
+        <p>아래 박스 위에서 마우스 왼쪽 버튼을 꾹 눌렀다가 놓아보세요.</p>
+        <h3 id="live_mouse"
+            style="text-align:center; border:2px solid red; padding: 15px; cursor: pointer; background: #fdfdfd; user-select: none;"
+            onmousedown="liveMouseDown()" onmouseup="liveMouseUp()">
+          onMouseUp()
+        </h3>
+    </div>
+
+    <h2>3. 주요 함수 및 속성 상세 분석</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>이벤트 / 속성</th>
+                <th>관련 코드</th>
+                <th>동작 설명 및 특징</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>onmousedown</code></td>
+                <td><code>onmousedown="mouseDown()"</code></td>
+                <td>마우스 포인터가 요소 위에 있을 때 마우스 버튼을 <strong>누르는 순간</strong> <code>mouseDown()</code> 함수를 호출합니다.</td>
+            </tr>
+            <tr>
+                <td><code>onmouseup</code></td>
+                <td><code>onmouseup="mouseUp()"</code></td>
+                <td>마우스 버튼을 <strong>떼는 순간</strong> <code>mouseUp()</code> 함수를 호출하여 초기 텍스트 및 테두리 스타일로 되돌립니다.</td>
+            </tr>
+            <tr>
+                <td><code>document.getElementById()</code></td>
+                <td><code>var target = document.getElementById("mouse");</code></td>
+                <td><code>id="mouse"</code>를 가진 HTML 요소를 탐색해 <code>target</code> 변수에 저장함으로써 반복적인 DOM 탐색을 줄입니다.</td>
+            </tr>
+            <tr>
+                <td><code>innerHTML</code></td>
+                <td><code>target.innerHTML = "onMouseDown()";</code></td>
+                <td>해당 태그 내부의 HTML 텍스트 콘텐츠를 현재 발생한 이벤트 이름(<code>onMouseDown()</code> / <code>onMouseUp()</code>)으로 교체합니다.</td>
+            </tr>
+            <tr>
+                <td><code>style.border</code></td>
+                <td><code>target.style.border = "2px solid blue";</code></td>
+                <td>누를 때는 파란색(<code>blue</code>), 놓을 때는 빨간색(<code>red</code>)으로 테두리 색상을 변경해 즉각적인 시각 피드백을 제공합니다.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>핵심 정리</h2>
+    <ul>
+        <li><strong>클릭 단계 분리 제어:</strong> <code>onclick</code>과 달리 누르는 시점(<code>onmousedown</code>)과 떼는 시점(<code>onmouseup</code>)에 각각 다른 로직을 부여할 수 있습니다.</li>
+        <li><strong>시각적 상태 피드백:</strong> 버튼 누름 효과, 드래그 앤 드롭 시작점 감지, 길게 누르기(Long Press) 인터페이스 구현의 기초가 됩니다.</li>
+    </ul>
+    <p class="small">학습 포인트: 마우스 버튼의 물리적 상태 변화(Down/Up)를 이벤트 핸들러로 감지하고 DOM 요소의 내용과 스타일을 실시간으로 갱신하는 방법을 익힙니다.</p>
+</main>
+</body>
+</html>
