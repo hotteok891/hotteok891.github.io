@@ -1,1 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>window · navigator 객체 기초 분석 문서</title>
+    <style>
+        :root { --navy:#17324d; --blue:#1769aa; --pale:#eef6fc; --line:#d6e1ea; --text:#243342; }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family:Arial,"Malgun Gothic",sans-serif; color:var(--text); line-height:1.7; background:#f4f7fa; }
+        main { max-width:1000px; margin:0 auto; padding:28px 18px 48px; }
+        h1 { color:var(--navy); font-size:1.8rem; margin:0 0 8px; }
+        h2 { color:var(--blue); font-size:1.25rem; margin-top:30px; border-bottom:2px solid var(--line); padding-bottom:7px; }
+        h3 { color:var(--navy); font-size:1.1rem; margin-top:20px; }
+        p { margin:10px 0; }
+        .intro { background:white; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+        pre { overflow-x:auto; padding:18px; border-radius:10px; background:#17212b; color:#f0f5f9; line-height:1.55; font-size:14px; white-space:pre; }
+        code { font-family:Consolas,"Courier New",monospace; }
+        .note { background:var(--pale); border-left:4px solid var(--blue); padding:12px 15px; border-radius:5px; margin:10px 0; }
+        table { width:100%; border-collapse:collapse; background:white; margin:12px 0; }
+        th,td { border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
+        th { background:#eaf1f7; }
+        td.val { font-family:Consolas,"Courier New",monospace; color:var(--blue); overflow-wrap:anywhere; }
+        button { border:0; border-radius:8px; background:var(--blue); color:white; padding:10px 16px; font-size:0.95rem; cursor:pointer; margin-right:6px; margin-top:6px; }
+        button:hover { background:#105487; }
+        .run-panel { display:none; background:white; border:2px solid var(--blue); border-radius:10px; padding:20px; margin-top:15px; }
+        .live-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:12px 0; }
+        .live-card { background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:12px; }
+        .live-card small { display:block; color:#5b6b79; font-family:Consolas,monospace; font-size:0.82rem; }
+        .live-card b { font-size:1.25rem; color:var(--blue); }
+        .out { font-family:Consolas,"Courier New",monospace; font-size:0.9rem; background:#17212b; color:#a5f3fc; padding:12px 14px; border-radius:8px; margin-top:10px; overflow-wrap:anywhere; }
+        .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#94a3b8; margin-right:6px; }
+        .dot.on { background:#16a34a; }
+        .dot.off { background:#dc2626; }
+        details { background:white; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:8px 0; }
+        summary { cursor:pointer; font-weight:bold; color:var(--navy); }
+        details p { margin-top:8px; color:var(--text); }
+        .small { color:#5b6b79; font-size:0.94rem; }
+        ul { padding-left:20px; }
+        li { margin-bottom:6px; }
+    </style>
+    <script>
+        function updateLiveTelemetry() {
+            document.getElementById("lv_iw").textContent = window.innerWidth + "px";
+            document.getElementById("lv_ih").textContent = window.innerHeight + "px";
+            document.getElementById("lv_sy").textContent = Math.round(window.scrollY) + "px";
+            document.getElementById("lv_sc").textContent = screen.width + " × " + screen.height;
 
+            document.getElementById("val_iw").textContent = window.innerWidth + "px";
+            document.getElementById("val_ih").textContent = window.innerHeight + "px";
+            document.getElementById("val_ow").textContent = window.outerWidth + "px";
+            document.getElementById("val_sy").textContent = Math.round(window.scrollY) + "px";
+            document.getElementById("val_dpr").textContent = window.devicePixelRatio;
+
+            document.getElementById("nav_ua").textContent = navigator.userAgent;
+            document.getElementById("nav_lang").textContent = navigator.language;
+            document.getElementById("nav_plat").textContent = navigator.platform || "(제공 안 함)";
+            document.getElementById("nav_cookie").textContent = navigator.cookieEnabled;
+            document.getElementById("nav_cpu").textContent = navigator.hardwareConcurrency || "(알 수 없음)";
+            document.getElementById("nav_touch").textContent = navigator.maxTouchPoints;
+
+            var online = navigator.onLine;
+            document.getElementById("nav_online").textContent = online;
+            document.getElementById("live_net_txt").textContent = online ? "온라인 (navigator.onLine = true)" : "오프라인 (navigator.onLine = false)";
+            document.getElementById("live_net_dot").className = "dot " + (online ? "on" : "off");
+        }
+
+        var liveTimer = null;
+        var liveTick = 0;
+        var liveChild = null;
+
+        function setWinLog(msg) {
+            document.getElementById("live_win_out").textContent = msg;
+        }
+
+        function liveAlert() {
+            alert("alert 창입니다. 확인을 누르면 닫힙니다.");
+            setWinLog("alert 실행 완료 (반환값: undefined)");
+        }
+
+        function liveConfirm() {
+            var res = confirm("계속 진행하시겠습니까?");
+            setWinLog("confirm 반환값: " + res);
+        }
+
+        function livePrompt() {
+            var res = prompt("이름을 입력해 주세요.", "홍길동");
+            setWinLog("prompt 반환값: " + (res === null ? "null (취소)" : '"' + res + '"'));
+        }
+
+        function liveTimeout() {
+            setWinLog("2초 뒤 실행 대기 중...");
+            setTimeout(function () {
+                setWinLog("setTimeout: 2초 경과 후 콜백이 1회 실행되었습니다.");
+            }, 2000);
+        }
+
+        function liveInterval() {
+            if (liveTimer) {
+                clearInterval(liveTimer);
+                liveTimer = null;
+                setWinLog("setInterval 중지 (clearInterval 호출). 누적 횟수: " + liveTick + "회");
+                return;
+            }
+            liveTick = 0;
+            liveTimer = setInterval(function () {
+                liveTick++;
+                setWinLog("setInterval 실행 중 → " + liveTick + "회 경과");
+            }, 1000);
+            setWinLog("setInterval 시작됨");
+        }
+
+        function liveOpen() {
+            liveChild = window.open("about:blank", "liveDemoWin", "width=360,height=220");
+            if (!liveChild) {
+                setWinLog("팝업이 차단되었습니다. 브라우저 팝업 차단을 해제해 주세요.");
+                return;
+            }
+            liveChild.document.open();
+            liveChild.document.write("<p style='font-family:sans-serif;padding:16px;'>window.open()으로 열린 창입니다.</p>");
+            liveChild.document.close();
+            setWinLog("window.open: 새 창을 열었습니다.");
+        }
+
+        function liveClose() {
+            if (liveChild && !liveChild.closed) {
+                liveChild.close();
+                setWinLog("liveChild.close(): 열린 창을 닫았습니다.");
+            } else {
+                setWinLog("닫을 수 있는 열린 창이 없습니다.");
+            }
+        }
+
+        function liveGeo() {
+            var el = document.getElementById("live_geo_out");
+            if (!("geolocation" in navigator)) {
+                el.textContent = "이 브라우저는 geolocation API를 지원하지 않습니다.";
+                return;
+            }
+            el.textContent = "위치 정보를 요청하는 중입니다. 권한 허용 여부를 선택해 주세요.";
+            navigator.geolocation.getCurrentPosition(
+                function (pos) {
+                    el.textContent = "위도 " + pos.coords.latitude.toFixed(4) + ", 경도 " + pos.coords.longitude.toFixed(4) + " (오차 반경 약 " + Math.round(pos.coords.accuracy) + "m)";
+                },
+                function (err) {
+                    el.textContent = "위치 조회 실패: " + (err.code === 1 ? "사용자가 권한을 거부했습니다." : err.message);
+                }
+            );
+        }
+
+        function toggleRunPanel() {
+            var panel = document.getElementById("runPanel");
+            var btn = document.getElementById("toggleBtn");
+            if (panel.style.display === "none" || panel.style.display === "") {
+                panel.style.display = "block";
+                btn.textContent = "실행 화면 숨기기";
+                updateLiveTelemetry();
+            } else {
+                panel.style.display = "none";
+                btn.textContent = "▶ 프로그램 직접 실행 및 테스트";
+            }
+        }
+
+        window.addEventListener("resize", updateLiveTelemetry);
+        window.addEventListener("scroll", updateLiveTelemetry, { passive: true });
+        window.addEventListener("online", updateLiveTelemetry);
+        window.addEventListener("offline", updateLiveTelemetry);
+        window.addEventListener("DOMContentLoaded", updateLiveTelemetry);
+    </script>
+</head>
+<body>
+<main>
+    <h1>window · navigator 객체 기초 분석 문서</h1>
+    <div class="intro">
+        <p>본 문서는 브라우저 환경 모델(<strong><code>BOM</code></strong>)의 최상위 전역 객체인 <strong><code>window</code></strong>와 클라이언트 브라우저·기기 정보를 제공하는 <strong><code>navigator</code></strong> 객체의 구조, 주요 속성·메서드, 그리고 실습 코드를 분석합니다.</p>
+    </div>
+
+    <h2>1. BOM 계층 구조 및 설계 포인트</h2>
+    <p>문서 내부 콘텐츠는 <code>document</code>(DOM)로 다루고, 브라우저 창과 실행 환경은 <code>window</code>를 정점으로 하는 <strong>BOM(Browser Object Model)</strong>으로 제어합니다.</p>
+    <div class="note">
+        <strong>💡 코드 분석 핵심:</strong>
+        <ul>
+            <li><strong>전역 객체 생략 규칙:</strong> <code>window.alert()</code>처럼 <code>window</code>는 생략할 수 있으며, <code>var</code>로 선언한 전역 변수는 <code>window</code> 속성에 연결됩니다.</li>
+            <li><strong>이벤트 기반 갱신:</strong> 창 크기 변경(<code>resize</code>), 스크롤(<code>scroll</code>), 네트워크 상태 변화(<code>online</code>/<code>offline</code>)에 반응해 현재 값을 다시 읽어옵니다.</li>
+            <li><strong>기능 감지 우선:</strong> <code>userAgent</code> 문자열보다 <code>"geolocation" in navigator</code>처럼 실제 API 존재 여부를 먼저 확인하는 방식이 안전합니다.</li>
+        </ul>
+    </div>
+
+    <h2>2. 원본 HTML 구조 요약</h2>
+    <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;window · navigator 객체 기초&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;!-- 1) 실시간 창 크기(innerWidth/innerHeight), 스크롤(scrollY), 화면 해상도(screen) 표시 --&gt;
+  &lt;!-- 2) window 속성(innerWidth, outerWidth, devicePixelRatio 등) 및 메서드 실습 --&gt;
+  &lt;!-- 3) navigator 속성(userAgent, language, onLine, cookieEnabled 등) 및 geolocation 조회 --&gt;
+  &lt;!-- 4) location, history, screen 요약 및 확인 문제(details/summary) --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <div style="margin-top:15px;">
+        <button type="button" id="toggleBtn" onclick="toggleRunPanel()">▶ 프로그램 직접 실행 및 테스트</button>
+    </div>
+
+    <!-- 라이브 실행 테스트 영역 -->
+    <div id="runPanel" class="run-panel">
+        <h3 style="margin-top:0; color:var(--navy);">실시간 실행 화면</h3>
+
+        <div class="live-grid">
+            <div class="live-card"><small>window.innerWidth</small><b id="lv_iw">-</b></div>
+            <div class="live-card"><small>window.innerHeight</small><b id="lv_ih">-</b></div>
+            <div class="live-card"><small>window.scrollY</small><b id="lv_sy">-</b></div>
+            <div class="live-card"><small>screen.width × height</small><b id="lv_sc">-</b></div>
+        </div>
+
+        <h3>window 메서드 실습</h3>
+        <button type="button" onclick="liveAlert()">alert</button>
+        <button type="button" onclick="liveConfirm()">confirm</button>
+        <button type="button" onclick="livePrompt()">prompt</button>
+        <button type="button" onclick="liveTimeout()">setTimeout 2초</button>
+        <button type="button" onclick="liveInterval()">setInterval 시작/정지</button>
+        <button type="button" onclick="liveOpen()">새 창 열기</button>
+        <button type="button" onclick="liveClose()">연 창 닫기</button>
+        <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">맨 위로 scrollTo</button>
+        <div id="live_win_out" class="out">버튼을 눌러 결과를 확인해 보세요.</div>
+
+        <h3>navigator 네트워크 상태 및 위치 조회</h3>
+        <div class="out">
+            <span class="dot" id="live_net_dot"></span><span id="live_net_txt">상태 확인 중...</span>
+        </div>
+        <button type="button" onclick="liveGeo()">내 위치 요청 (geolocation)</button>
+        <div id="live_geo_out" class="out">버튼을 누르면 브라우저 권한 확인 후 좌표가 표시됩니다.</div>
+    </div>
+
+    <h2>3. 주요 속성 및 메서드 상세 분석</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>객체 / 멤버</th>
+                <th>역할 및 특징</th>
+                <th>현재 브라우저 값</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>window.innerWidth</code> / <code>innerHeight</code></td>
+                <td>문서 뷰포트의 내부 너비와 높이(픽셀)를 반환합니다.</td>
+                <td class="val"><span id="val_iw"></span> / <span id="val_ih"></span></td>
+            </tr>
+            <tr>
+                <td><code>window.outerWidth</code></td>
+                <td>브라우저 창 외곽 테두리를 포함한 전체 너비를 반환합니다.</td>
+                <td class="val" id="val_ow"></td>
+            </tr>
+            <tr>
+                <td><code>window.scrollY</code></td>
+                <td>현재 세로 스크롤 위치를 픽셀 단위로 반환합니다.</td>
+                <td class="val" id="val_sy"></td>
+            </tr>
+            <tr>
+                <td><code>window.devicePixelRatio</code></td>
+                <td>물리 픽셀과 CSS 논리 픽셀의 비율(고해상도 디스플레이에서 2 이상)을 나타냅니다.</td>
+                <td class="val" id="val_dpr"></td>
+            </tr>
+            <tr>
+                <td><code>navigator.userAgent</code></td>
+                <td>브라우저 및 운영체제 식별 문자열을 반환합니다.</td>
+                <td class="val" id="nav_ua"></td>
+            </tr>
+            <tr>
+                <td><code>navigator.language</code></td>
+                <td>브라우저 기본 로캘(언어 설정)을 반환합니다.</td>
+                <td class="val" id="nav_lang"></td>
+            </tr>
+            <tr>
+                <td><code>navigator.platform</code></td>
+                <td>실행 플랫폼 정보를 반환합니다(브라우저에 따라 빈 문자열 또는 레거시 값 반환 가능).</td>
+                <td class="val" id="nav_plat"></td>
+            </tr>
+            <tr>
+                <td><code>navigator.onLine</code></td>
+                <td>네트워크 연결 여부를 불리언(<code>true</code>/<code>false</code>)으로 반환합니다.</td>
+                <td class="val" id="nav_online"></td>
+            </tr>
+            <tr>
+                <td><code>navigator.cookieEnabled</code></td>
+                <td>쿠키 사용 가능 여부를 반환합니다.</td>
+                <td class="val" id="nav_cookie"></td>
+            </tr>
+            <tr>
+                <td><code>navigator.hardwareConcurrency</code></td>
+                <td>브라우저가 보고하는 논리 프로세서(코어) 수입니다.</td>
+                <td class="val" id="nav_cpu"></td>
+            </tr>
+            <tr>
+                <td><code>navigator.maxTouchPoints</code></td>
+                <td>동시 터치 지원 최대 포인트 수(데스크톱 마우스 환경은 보통 <code>0</code>)입니다.</td>
+                <td class="val" id="nav_touch"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>4. 핵심 정리 및 확인 문제</h2>
+    <ul>
+        <li><strong><code>window</code>:</strong> 탭 단위 전역 객체로 창 크기, 스크롤, 타이머(<code>setTimeout</code>/<code>setInterval</code>), 팝업 제어 담당</li>
+        <li><strong><code>navigator</code>:</strong> 브라우저·기기 환경 및 네트워크 상태, <code>geolocation</code> 권한 기반 위치 조회 담당</li>
+        <li><strong>연계 BOM 객체:</strong> <code>location</code>(URL·이동), <code>history</code>(앞/뒤 이동), <code>screen</code>(모니터 해상도)</li>
+    </ul>
+
+    <details>
+        <summary>확인 1. alert("hi")와 window.alert("hi")의 차이는?</summary>
+        <p>동작 차이는 없습니다. <code>window</code>가 최상위 전역 객체이므로 생략하고 호출할 수 있습니다.</p>
+    </details>
+    <details>
+        <summary>확인 2. confirm()과 prompt() 취소 시 반환값은?</summary>
+        <p><code>confirm()</code>은 취소 시 <code>false</code>, <code>prompt()</code>는 취소 시 <code>null</code>을 반환합니다.</p>
+    </details>
+    <details>
+        <summary>확인 3. geolocation 사용 시 주의할 점은?</summary>
+        <p>사용자 동의가 필수이며 거부·오류 콜백을 함께 처리해야 하고, 브라우저 보안 정책에 따라 HTTPS 또는 로컬 환경에서 동작합니다.</p>
+    </details>
+
+    <p class="small">학습 포인트: 브라우저 창 상태(<code>window</code>)와 클라이언트 환경 정보(<code>navigator</code>)를 구분하고 이벤트로 실시간 반영하는 방법을 익힙니다.</p>
+</main>
+</body>
+</html>
