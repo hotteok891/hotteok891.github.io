@@ -1,1 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>가위바위보 게임 분석 문서</title>
+    <style>
+        :root { --navy:#17324d; --blue:#1769aa; --pale:#eef6fc; --line:#d6e1ea; --text:#243342; }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family:Arial,"Malgun Gothic",sans-serif; color:var(--text); line-height:1.7; background:#f4f7fa; }
+        main { max-width:1000px; margin:0 auto; padding:28px 18px 48px; }
+        h1 { color:var(--navy); font-size:1.8rem; margin:0 0 8px; }
+        h2 { color:var(--blue); font-size:1.25rem; margin-top:30px; border-bottom:2px solid var(--line); padding-bottom:7px; }
+        h3 { color:var(--navy); font-size:1.1rem; margin-top:20px; }
+        p { margin:10px 0; }
+        .intro { background:white; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+        pre { overflow-x:auto; padding:18px; border-radius:10px; background:#17212b; color:#f0f5f9; line-height:1.55; font-size:14px; white-space:pre; }
+        code { font-family:Consolas,"Courier New",monospace; }
+        .note { background:var(--pale); border-left:4px solid var(--blue); padding:12px 15px; border-radius:5px; margin:10px 0; }
+        table { width:100%; border-collapse:collapse; background:white; margin:12px 0; }
+        th,td { border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
+        th { background:#eaf1f7; }
+        button { border:0; border-radius:8px; background:var(--blue); color:white; padding:10px 16px; font-size:0.95rem; cursor:pointer; margin-right:6px; margin-top:6px; }
+        button:hover { background:#105487; }
+        .run-panel { display:none; background:white; border:2px solid var(--blue); border-radius:10px; padding:20px; margin-top:15px; }
+        .game-box { max-width:480px; margin:10px auto; background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:20px; text-align:center; }
+        .board { background:white; border:1px solid var(--line); border-radius:10px; padding:14px; margin:12px 0; }
+        .board p { margin:6px 0; font-size:1.05rem; color:var(--navy); }
+        #live_result { min-height:32px; margin:10px 0 4px; color:var(--blue); font-size:1.3rem; }
+        .choices { display:flex; gap:8px; justify-content:center; margin:14px 0; }
+        .choices button { flex:1; margin:0; padding:12px 8px; background:white; color:var(--navy); border:2px solid var(--blue); font-weight:bold; }
+        .choices button:hover { background:var(--pale); }
+        button.reset-btn { background:#5b6b79; }
+        button.reset-btn:hover { background:#475569; }
+        .score-text { font-size:0.95rem; color:#5b6b79; margin-top:8px; }
+        .small { color:#5b6b79; font-size:0.94rem; }
+        ul { padding-left:20px; }
+        li { margin-bottom:6px; }
+    </style>
+    <script>
+        var LIVE_CHOICES = ["가위", "바위", "보"];
+        var LIVE_EMOJI = { "가위": "✌️", "바위": "✊", "보": "✋" };
+        var liveScore = { win: 0, lose: 0, draw: 0 };
 
+        function liveJudge(user, com) {
+            if (user === com) return "draw";
+            if (
+                (user === "가위" && com === "보") ||
+                (user === "바위" && com === "가위") ||
+                (user === "보" && com === "바위")
+            ) {
+                return "win";
+            }
+            return "lose";
+        }
+
+        function updateLiveScore() {
+            document.getElementById("live_win").textContent = liveScore.win;
+            document.getElementById("live_lose").textContent = liveScore.lose;
+            document.getElementById("live_draw").textContent = liveScore.draw;
+        }
+
+        function livePlay(user) {
+            var com = LIVE_CHOICES[Math.floor(Math.random() * LIVE_CHOICES.length)];
+            document.getElementById("live_user").textContent = LIVE_EMOJI[user] + " " + user;
+            document.getElementById("live_com").textContent = LIVE_EMOJI[com] + " " + com;
+
+            var outcome = liveJudge(user, com);
+            if (outcome === "win") {
+                liveScore.win++;
+                document.getElementById("live_result").textContent = "이겼습니다! 🎉";
+            } else if (outcome === "lose") {
+                liveScore.lose++;
+                document.getElementById("live_result").textContent = "졌습니다... 😢";
+            } else {
+                liveScore.draw++;
+                document.getElementById("live_result").textContent = "비겼습니다. 🤝";
+            }
+            updateLiveScore();
+        }
+
+        function liveReset() {
+            liveScore = { win: 0, lose: 0, draw: 0 };
+            document.getElementById("live_user").textContent = "-";
+            document.getElementById("live_com").textContent = "-";
+            document.getElementById("live_result").textContent = "선택하세요";
+            updateLiveScore();
+        }
+
+        function toggleRunPanel() {
+            var panel = document.getElementById("runPanel");
+            var btn = document.getElementById("toggleBtn");
+            if (panel.style.display === "none" || panel.style.display === "") {
+                panel.style.display = "block";
+                btn.textContent = "실행 화면 숨기기";
+            } else {
+                panel.style.display = "none";
+                btn.textContent = "▶ 프로그램 직접 실행 및 테스트";
+            }
+        }
+    </script>
+</head>
+<body>
+<main>
+    <h1>가위바위보 게임 분석 문서</h1>
+    <div class="intro">
+        <p>본 문서는 버튼의 <code>data-choice</code> 속성을 활용한 선택 입력 처리, <code>Math.random()</code> 기반 무작위 선택, 승리 조건 판정(<code>judge</code>), 그리고 승·패·무 전적 집계 및 초기화 로직을 설명합니다.</p>
+    </div>
+
+    <h2>1. 게임 상태 및 승패 판정 구조</h2>
+    <p>선택지 배열(<code>CHOICES</code>), 이모지 매핑 객체(<code>EMOJI</code>), 전적 상태 객체(<code>score</code>)를 분리해 관리함으로써 UI 출력과 판정 로직을 깔끔하게 유지합니다.</p>
+    <div class="note">
+        <strong>💡 코드 분석 핵심:</strong>
+        <ul>
+            <li><strong>데이터 속성 활용:</strong> 버튼마다 별도 함수를 만들지 않고 <code>btn.dataset.choice</code>로 선택한 값을 읽어 <code>play(user)</code>에 전달합니다.</li>
+            <li><strong>무작위 인덱스 추출:</strong> <code>CHOICES[Math.floor(Math.random() * CHOICES.length)]</code>로 <code>0</code>, <code>1</code>, <code>2</code> 중 하나를 선택합니다.</li>
+            <li><strong>승패 판정 순서:</strong> <code>user === com</code>이면 무승부(<code>draw</code>), 사용자의 승리 조합 3가지를 확인해 <code>win</code>을 반환하고 나머지는 <code>lose</code>로 처리합니다.</li>
+        </ul>
+    </div>
+
+    <h2>2. 원본 HTML 구조 요약</h2>
+    <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;가위바위보 게임&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;!-- 내 선택(user), 컴퓨터 선택(com), 판정 결과(result) 표시 보드 --&gt;
+  &lt;!-- data-choice 속성이 부여된 가위·바위·보 버튼 그룹 --&gt;
+  &lt;!-- 승/패/무 전적 카운터 및 초기화(#reset) 버튼 --&gt;
+  &lt;!-- play(), judge(), updateScore(), reset() 스크립트 --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <div style="margin-top:15px;">
+        <button type="button" id="toggleBtn" onclick="toggleRunPanel()">▶ 프로그램 직접 실행 및 테스트</button>
+    </div>
+
+    <!-- 라이브 실행 테스트 영역 -->
+    <div id="runPanel" class="run-panel">
+        <h3 style="margin-top:0; color:var(--navy);">실시간 실행 화면</h3>
+        <div class="game-box">
+            <div class="board">
+                <p>나: <span id="live_user">-</span></p>
+                <p>컴퓨터: <span id="live_com">-</span></p>
+                <h2 id="live_result">선택하세요</h2>
+            </div>
+
+            <div class="choices">
+                <button type="button" onclick="livePlay('가위')">✌️ 가위</button>
+                <button type="button" onclick="livePlay('바위')">✊ 바위</button>
+                <button type="button" onclick="livePlay('보')">✋ 보</button>
+            </div>
+
+            <p class="score-text">
+                승: <b id="live_win">0</b> |
+                패: <b id="live_lose">0</b> |
+                무: <b id="live_draw">0</b>
+            </p>
+
+            <button type="button" class="reset-btn" onclick="liveReset()">초기화</button>
+        </div>
+    </div>
+
+    <h2>3. 주요 함수 및 로직 상세 분석</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>함수 / 구문</th>
+                <th>관련 코드</th>
+                <th>동작 설명 및 특징</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>무작위 선택</td>
+                <td><code>CHOICES[Math.floor(Math.random() * CHOICES.length)]</code></td>
+                <td><code>0</code> 이상 <code>1</code> 미만의 난수에 배열 길이(<code>3</code>)를 곱하고 내림하여 무작위 선택지를 뽑습니다.</td>
+            </tr>
+            <tr>
+                <td><code>play(user)</code></td>
+                <td><code>const result = judge(user, com);</code></td>
+                <td>사용자·컴퓨터 선택을 화면에 표시하고, <code>judge()</code> 결과에 따라 전적과 결과 메시지를 갱신합니다.</td>
+            </tr>
+            <tr>
+                <td><code>judge(user, com)</code></td>
+                <td><code>if (user === com) return 'draw';</code></td>
+                <td>동일 선택 시 무승부, 승리 조건(가위&gt;보, 바위&gt;가위, 보&gt;바위) 충족 시 <code>'win'</code>, 그 외 <code>'lose'</code>를 반환합니다.</td>
+            </tr>
+            <tr>
+                <td><code>updateScore()</code> / <code>reset()</code></td>
+                <td><code>score = { win: 0, lose: 0, draw: 0 };</code></td>
+                <td>전적 수치를 DOM에 반영하고, 초기화 시 점수와 화면 표시를 초기 상태로 되돌립니다.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>핵심 정리</h2>
+    <ul>
+        <li><strong>관심사 분리:</strong> 승패 판정(<code>judge</code>), 전적 갱신(<code>updateScore</code>), 초기화(<code>reset</code>)를 함수 단위로 나누어 가독성과 유지보수성을 높임</li>
+        <li><strong>데이터 기반 UI:</strong> <code>data-choice</code>와 <code>EMOJI</code> 객체로 중복 코드를 줄이고 화면 출력과 로직을 일관되게 연결</li>
+    </ul>
+    <p class="small">학습 포인트: 난수 생성과 조건 분기 판정 로직을 구현하고, 상태 객체 변경에 따라 DOM 텍스트를 동기화하는 패턴을 익힙니다.</p>
+</main>
+</body>
+</html>
