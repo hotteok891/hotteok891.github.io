@@ -3,146 +3,506 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>예제 10-12 Window 객체 및 메서드 분석 보고서</title>
+    <title>Window Object & open() Dashboard | 예제 10-12 분석</title>
+    <link rel="stylesheet" href="style.css">
     <style>
-        :root { --navy:#17324d; --blue:#1769aa; --pale:#eef6fc; --line:#d6e1ea; --text:#243342; }
-        * { box-sizing:border-box; }
-        body { margin:0; font-family:Arial,"Malgun Gothic",sans-serif; color:var(--text); line-height:1.7; background:#f4f7fa; }
-        main { max-width:1000px; margin:0 auto; padding:28px 18px 48px; }
-        h1 { color:var(--navy); font-size:1.8rem; margin:0 0 8px; }
-        h2 { color:var(--blue); font-size:1.25rem; margin-top:30px; border-bottom:2px solid var(--line); padding-bottom:7px; }
-        h3 { color:var(--navy); font-size:1.1rem; margin-top:20px; }
-        p { margin:10px 0; }
-        .intro { background:white; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
-        pre { overflow-x:auto; padding:18px; border-radius:10px; background:#17212b; color:#f0f5f9; line-height:1.55; font-size:14px; white-space:pre; }
-        code { font-family:Consolas,"Courier New",monospace; }
-        .note { background:var(--pale); border-left:4px solid var(--blue); padding:12px 15px; border-radius:5px; margin: 10px 0; }
-        table { width:100%; border-collapse:collapse; background:white; margin:12px 0; }
-        th,td { border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
-        th { background:#eaf1f7; }
-        button { border:0; border-radius:8px; background:var(--blue); color:white; padding:10px 16px; font-size:1rem; cursor:pointer; margin-right: 5px; margin-top: 5px; }
-        button:hover { background:#105487; }
-        .run-panel { display:none; background:white; border:2px solid var(--blue); border-radius:10px; padding:20px; margin-top:15px; }
-        .small { color:#5b6b79; font-size:.94rem; }
-        ul { padding-left: 20px; }
-        li { margin-bottom: 6px; }
+        /* --- CSS 스타일 --- */
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #38bdf8;
+            --accent-secondary: #818cf8;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --repo-bg: #0b111e;
+            --border-color: #334155;
+            --code-bg: #090e1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.65;
+            scroll-behavior: smooth;
+        }
+
+        /* 상단 서브 내비게이션 바 */
+        .repo-nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--repo-bg);
+            border-bottom: 1px solid #1e293b;
+            z-index: 1001;
+        }
+
+        .repo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .repo-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+
+        .repo-links {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .repo-links a {
+            color: #a5f3fc;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .repo-links a:hover {
+            color: var(--text-primary);
+            text-shadow: 0 0 8px var(--accent-color);
+        }
+
+        /* 메인 내비게이션 바 */
+        nav {
+            position: fixed;
+            top: 37px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #1e293b;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.95rem 20px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-primary);
+            letter-spacing: 0.3px;
+        }
+
+        .brand span {
+            color: var(--accent-color);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-color);
+        }
+
+        /* 공통 섹션 스타일 */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 130px 20px 80px 20px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: clamp(2.1rem, 4.5vw, 3.3rem);
+            background: linear-gradient(to right, var(--accent-color), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 18px;
+            line-height: 1.25;
+        }
+
+        h2 {
+            font-size: clamp(1.6rem, 3vw, 2.1rem);
+            color: var(--accent-color);
+            margin-bottom: 18px;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-bottom: 18px;
+        }
+
+        .lead {
+            max-width: 780px;
+            margin: 0 auto 28px;
+        }
+
+        /* 카드 및 그리드 레이아웃 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 28px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-4px);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .card ul {
+            padding-left: 18px;
+            color: var(--text-secondary);
+        }
+
+        .card li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 16px;
+            padding: 18px 22px;
+            text-align: left;
+            margin-top: 24px;
+            color: var(--text-primary);
+        }
+
+        /* 코드 블록 */
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 22px;
+            overflow-x: auto;
+            text-align: left;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        code {
+            font-family: Consolas, "Courier New", monospace;
+            color: #7dd3fc;
+        }
+
+        pre code {
+            color: inherit;
+        }
+
+        /* 인터랙티브 실습 영역 */
+        .sandbox-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 28px;
+            margin-top: 24px;
+            text-align: left;
+        }
+
+        .demo-stage {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 14px;
+        }
+
+        .size-readout {
+            color: var(--accent-color);
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .status-msg {
+            margin-top: 12px;
+            margin-bottom: 0;
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 10px;
+            background: var(--accent-color);
+            color: #0f172a;
+            font-weight: 700;
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        button:hover {
+            background: #7dd3fc;
+            transform: translateY(-1px);
+        }
+
+        button.secondary {
+            background: #334155;
+            color: var(--text-primary);
+        }
+
+        button.secondary:hover {
+            background: #475569;
+        }
+
+        /* 표 스타일 */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.7);
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        td {
+            color: var(--text-secondary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            background: var(--repo-bg);
+        }
     </style>
-    <script>
-        // 라이브 테스트용 변수 및 함수 (ID 충돌 방지를 위해 live_ 접두사 사용)
-        var liveMyWindow;
-
-        function liveOpenWin() {
-            liveMyWindow = window.open("", "liveMyWindow", "width=300,height=150,resizable=yes,scrollbars=yes");
-            if (!liveMyWindow) {
-                alert("팝업이 차단되었습니다. 브라우저 팝업 허용 설정을 확인해 주세요.");
-                return;
-            }
-            liveMyWindow.document.open();
-            liveMyWindow.document.write("<h3>공지사항 팝업 창</h3><p>이 창은 자바스크립트로 제어됩니다.</p>");
-            liveMyWindow.document.close();
-        }
-        function liveMoveWin() {
-            if (liveMyWindow && !liveMyWindow.closed) {
-                liveMyWindow.moveTo(400, 400);
-                liveMyWindow.focus();
-            } else {
-                alert("먼저 새 창을 열어주세요!");
-            }
-        }
-        function liveResizeWin() {
-            if (liveMyWindow && !liveMyWindow.closed) {
-                liveMyWindow.resizeTo(500, 400);
-                liveMyWindow.focus();
-            } else {
-                alert("먼저 새 창을 열어주세요!");
-            }
-        }
-        function liveCloseWin() {
-            if (liveMyWindow && !liveMyWindow.closed) {
-                liveMyWindow.close();
-            } else {
-                alert("닫을 수 있는 창이 없습니다.");
-            }
-        }
-
-        // 라이브 실행 패널 토글 함수
-        function toggleRunPanel() {
-            var panel = document.getElementById("runPanel");
-            var btn = document.getElementById("toggleBtn");
-            if (panel.style.display === "none" || panel.style.display === "") {
-                panel.style.display = "block";
-                btn.textContent = "실행 화면 숨기기";
-
-                // 창 크기 측정값 실시간 반영
-                var w = window.innerWidth;
-                var h = window.innerHeight;
-                document.getElementById("live_target").innerHTML = "브라우저 윈도우 크기 너비: " + w + ", 높이: " + h + ".";
-            } else {
-                panel.style.display = "none";
-                btn.textContent = "▶ 프로그램 직접 실행 및 테스트";
-            }
-        }
-    </script>
 </head>
 <body>
-<main>
-    <h1>예제 10-12: Window 객체 및 window.open() 분석 보고서</h1>
-    <div class="intro">
-        <p>본 문서는 브라우저의 최상위 전역 객체인 <strong><code>window</code> 객체</strong>의 구조와, 브라우저 창의 크기 측정, 그리고 새 창을 생성하는 <code>window.open()</code> 메서드의 상세 매개변수 및 윈도우 조작 방법을 설명합니다.</p>
+    <!-- 상단 서브 내비게이션 바 -->
+    <div class="repo-nav">
+        <div class="repo-container">
+            <div class="repo-title">EXAMPLE 10-12 // WINDOW OBJECT &amp; OPEN()</div>
+            <ul class="repo-links">
+                <li><a href="#overview">개요</a></li>
+                <li><a href="#params">매개변수</a></li>
+                <li><a href="#source">원본 코드</a></li>
+                <li><a href="#sandbox">실시간 테스트</a></li>
+                <li><a href="#methods">메서드 분석</a></li>
+            </ul>
+        </div>
     </div>
 
-    <h2>1. Window 객체 및 window.open() 매개변수 상세 이해</h2>
-    
-    <p><strong><code>window.open(URL, windowName, windowFeatures)</code></strong> 메서드는 새로운 브라우저 탭이나 팝업 창을 열 때 사용하며, 총 3개의 매개변수를 가집니다.</p>
+    <!-- 메인 내비게이션 바 -->
+    <nav>
+        <div class="nav-container">
+            <div class="brand">DOM <span>Window Open</span> Hub</div>
+            <ul class="nav-links">
+                <li><a href="#overview">개체 개요</a></li>
+                <li><a href="#params">open() 인자</a></li>
+                <li><a href="#source">HTML 원본</a></li>
+                <li><a href="#sandbox">실행 테스트</a></li>
+                <li><a href="#methods">제어 메서드</a></li>
+            </ul>
+        </div>
+    </nav>
 
-    <div class="note">
-        <strong>💡 window.open() 구문 구조:</strong> <code>window.open(url, name, specs)</code>
-    </div>
+    <!-- 섹션 1: 개요 -->
+    <section id="overview">
+        <div class="container">
+            <span class="badge">WINDOW OBJECT &amp; POPUP CONTROL</span>
+            <h1>예제 10-12: Window 객체 및 window.open() 분석</h1>
+            <p class="lead">
+                브라우저의 최상위 전역 객체인 <code>window</code>의 구조와 브라우저 창 크기 측정,
+                그리고 새 창을 생성하는 <code>window.open()</code> 메서드의 상세 매개변수 및 윈도우 조작 방법을
+                정리한 문서입니다.
+            </p>
 
-    <h3>1) window.open() 매개변수 상세 설명</h3>
-    <table>
-        <thead>
-            <tr>
-                <th>매개변수명</th>
-                <th>타입</th>
-                <th>설명 및 주요 값</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><strong>1. URL</strong></td>
-                <td>String</td>
-                <td>새 창에서 로드할 웹 페이지의 주소(URL). 빈 문자열(<code>""</code>)을 전달하면 비어 있는 팝업 창(about:blank)이 열립니다.</td>
-            </tr>
-            <tr>
-                <td><strong>2. windowName</strong> (또는 target)</td>
-                <td>String</td>
-                <td>새 창의 이름 또는 타겟 속성.<br>
-- <code>"_blank"</code>: 새 탭 또는 새 창에서 열기 (기본값)<br>
-- <code>"_self"</code>: 현재 창에서 열기<br>
-- 사용자 정의 이름(예: <code>"myWindow"</code>): 지정한 이름을 가진 창이 이미 존재하면 그 창을 재사용하고, 없으면 새로 만듦.
-                </td>
-            </tr>
-            <tr>
-                <td><strong>3. windowFeatures</strong> (옵션)</td>
-                <td>String</td>
-                <td>새 창의 크기, 위치, UI 표시 여부 등을 쉼표(<code>,</code>)로 구분하여 지정하는 문자열 (※ 값 사이에 공백을 포함하면 안 됨)<br>
-- <code>width=값</code>, <code>height=값</code> (창의 너비와 높이, 픽셀 단위)<br>
-- <code>left=값</code>, <code>top=값</code> (창이 생성될 모니터 화면상의 X, Y 좌표)<br>
-- <code>resizable=yes/no</code> (창 크기 조절 허용 여부)<br>
-- <code>scrollbars=yes/no</code> (스크롤바 표시 여부)
-                </td>
-            </tr>
-        </tbody>
-    </table>
+            <div class="grid">
+                <div class="card">
+                    <span class="badge">VIEWPORT METRICS</span>
+                    <h3>창 크기 측정</h3>
+                    <p>
+                        <code>window.innerWidth</code>와 <code>window.innerHeight</code>로 현재 브라우저
+                        창 내부 표시 영역의 너비와 높이를 확인합니다.
+                    </p>
+                </div>
+                <div class="card">
+                    <span class="badge">WINDOW.OPEN()</span>
+                    <h3>새 창 생성</h3>
+                    <p>
+                        <code>window.open(URL, windowName, windowFeatures)</code>로 새 탭 또는 팝업 창을
+                        열고 생성된 창 객체를 반환받습니다.
+                    </p>
+                </div>
+                <div class="card">
+                    <span class="badge">INSTANCE CONTROL</span>
+                    <h3>위치·크기·종료 제어</h3>
+                    <p>
+                        반환된 창 참조 변수로 <code>moveTo()</code>, <code>resizeTo()</code>, <code>close()</code>를
+                        호출해 팝업 창을 동적으로 제어합니다.
+                    </p>
+                </div>
+            </div>
 
-    <h2>2. 제공된 HTML 원본 코드</h2>
-    <pre><code>&lt;!DOCTYPE html&gt;
+            <div class="highlight-box">
+                <strong>💡 window.open() 구문 구조:</strong> <code>window.open(url, name, specs)</code>
+            </div>
+        </div>
+    </section>
+
+    <!-- 섹션 2: window.open() 매개변수 -->
+    <section id="params">
+        <div class="container">
+            <span class="badge">OPEN() PARAMETERS</span>
+            <h2>window.open() 매개변수 상세 설명</h2>
+            <p class="lead">
+                <code>window.open(URL, windowName, windowFeatures)</code> 메서드는 새 브라우저 탭이나 팝업 창을
+                열 때 사용하며, 총 3개의 매개변수를 가집니다.
+            </p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>매개변수명</th>
+                            <th>타입</th>
+                            <th>설명 및 주요 값</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1. URL</strong></td>
+                            <td>String</td>
+                            <td>새 창에서 로드할 웹 페이지의 주소(URL)입니다. 빈 문자열(<code>""</code>)을 전달하면 비어 있는 팝업 창(<code>about:blank</code>)이 열립니다.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. windowName</strong> (또는 target)</td>
+                            <td>String</td>
+                            <td>새 창의 이름 또는 타겟 속성입니다.<br>
+                                • <code>"_blank"</code>: 새 탭 또는 새 창에서 열기 (기본값)<br>
+                                • <code>"_self"</code>: 현재 창에서 열기<br>
+                                • 사용자 정의 이름(예: <code>"myWindow"</code>): 지정한 이름의 창이 이미 있으면 재사용하고, 없으면 새로 생성
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. windowFeatures</strong> (옵션)</td>
+                            <td>String</td>
+                            <td>새 창의 크기, 위치, UI 표시 여부 등을 쉼표(<code>,</code>)로 구분해 지정하는 문자열입니다. (값 사이에 공백을 포함하지 않는 것이 안전합니다.)<br>
+                                • <code>width=값</code>, <code>height=값</code> (창의 너비와 높이, 픽셀 단위)<br>
+                                • <code>left=값</code>, <code>top=값</code> (창이 생성될 모니터 화면상의 X, Y 좌표)<br>
+                                • <code>resizable=yes/no</code> (창 크기 조절 허용 여부)<br>
+                                • <code>scrollbars=yes/no</code> (스크롤바 표시 여부)
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 섹션 3: HTML 원본 코드 -->
+    <section id="source">
+        <div class="container">
+            <span class="badge">SOURCE CODE</span>
+            <h2>제공된 HTML 원본 코드</h2>
+            <p class="lead">분석 대상이 된 예제 10-12 원본 HTML 마크업과 <code>openWin()</code>, <code>moveWin()</code>, <code>resizeWin()</code>, <code>closeWin()</code> 스크립트입니다.</p>
+
+            <pre><code>&lt;!DOCTYPE html&gt;
 &lt;html&gt;
 &lt;head&gt;
-&lt;meta charset='utf-8'&gt;&lt;/meta&gt;
+&lt;meta charset='utf-8'&gt;
 &lt;title&gt;예제 10-12 Window 메소드&lt;/title&gt;
-	&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;
 &lt;/head&gt;
 &lt;body&gt;
 &lt;p id="target"&gt;&lt;/p&gt;
@@ -154,17 +514,17 @@
 	var x = document.getElementById("target");
 	x.innerHTML = "브라우저 윈도우 크기 너비: " + w + ", 높이: " + h + ".";
 	
-    // (참고) window 객체의 모든 속성 출력
+	// (참고) window 객체의 모든 속성 출력
 	for (var i in window ){
-		 document.write(i+"&lt;br /&gt;");
+		 document.write(i+"&lt;br&gt;");
 	}
 &lt;/script&gt;
 &lt;p id="target"&gt;&lt;/p&gt;
 &lt;h3&gt;윈도우 메소드&lt;/h3&gt;
-&lt;button value="창열기" onclick="openWin()"&gt;새창열기&lt;/button&gt;
-&lt;button value="창이동" onclick="moveWin()"&gt;창이동&lt;/button&gt;
-&lt;button value="창크기" onclick="resizeWin()"&gt;창크게 보기&lt;/button&gt;
-&lt;button value="창닫기" onclick="closeWin()"&gt;창닫기&lt;/button&gt;
+&lt;button value="창 열기" onclick="openWin()"&gt;새 창 열기&lt;/button&gt;
+&lt;button value="창 이동" onclick="moveWin()"&gt;창 이동&lt;/button&gt;
+&lt;button value="창 크기" onclick="resizeWin()"&gt;창 크게 보기&lt;/button&gt;
+&lt;button value="창 닫기" onclick="closeWin()"&gt;창 닫기&lt;/button&gt;
 &lt;script&gt;
 	var myWindow;
 	function openWin() {
@@ -178,63 +538,156 @@
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
+        </div>
+    </section>
 
-    <div style="margin-top: 15px;">
-        <button type="button" id="toggleBtn" onclick="toggleRunPanel()">▶ 프로그램 직접 실행 및 테스트</button>
-    </div>
+    <!-- 섹션 4: 실시간 실행 테스트 -->
+    <section id="sandbox">
+        <div class="container">
+            <span class="badge">LIVE INTERACTIVE DEMO</span>
+            <h2>프로그램 직접 실행 및 테스트</h2>
+            <p class="lead">현재 브라우저 창 크기를 확인하고, 새 팝업 창을 열어 이동·크기 조절·닫기 동작을 테스트해 보세요.</p>
 
-    <!-- 라이브 실행 테스트 영역 -->
-    <div id="runPanel" class="run-panel">
-        <h3 style="margin-top:0; color:var(--navy);">실시간 실행 화면</h3>
-        <p id="live_target" style="font-weight: bold; color: #1769aa;"></p>
-        
-        <h3>윈도우 메서드 실습 팝업 제어</h3>
-        <button value="창열기" onclick="liveOpenWin()">새창열기</button>
-        <button value="창이동" onclick="liveMoveWin()">창이동</button>
-        <button value="창크기" onclick="liveResizeWin()">창크게 보기</button>
-        <button value="창닫기" onclick="liveCloseWin()">창닫기</button>
-    </div>
+            <div class="sandbox-card">
+                <h3>윈도우 메서드 실습 팝업 제어</h3>
+                <div class="demo-stage">
+                    <p id="live_target" class="size-readout">브라우저 윈도우 크기 너비: -, 높이: -.</p>
+                    <div class="btn-group">
+                        <button type="button" onclick="liveOpenWin()">새 창 열기</button>
+                        <button type="button" onclick="liveMoveWin()">창 이동 (400, 400)</button>
+                        <button type="button" onclick="liveResizeWin()">창 크게 보기 (500×400)</button>
+                        <button type="button" class="secondary" onclick="liveCloseWin()">창 닫기</button>
+                    </div>
+                    <p id="live_popup_status" class="status-msg">팝업 차단 설정이 켜져 있다면 새 창 열기가 제한될 수 있습니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <h2>3. 주요 윈도우 제어 메서드 상세 분석</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>메서드명</th>
-                <th>사용 예시</th>
-                <th>동작 설명 및 특징</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><code>window.open()</code></td>
-                <td><code>window.open("", "myWindow", "width=250,height=100")</code></td>
-                <td>새 창을 열며 URL, 타겟 창 이름, 크기 및 속성 옵션을 매개변수로 받아 생성된 창 객체를 반환합니다.</td>
-            </tr>
-            <tr>
-                <td><code>moveTo()</code></td>
-                <td><code>myWindow.moveTo(600, 600)</code></td>
-                <td>생성된 자식 창의 화면 상 절대 좌표(X, Y)를 지정한 위치로 이동시킵니다.</td>
-            </tr>
-            <tr>
-                <td><code>resizeTo()</code></td>
-                <td><code>myWindow.resizeTo(600, 600)</code></td>
-                <td>생성된 자식 창의 가로, 세로 크기를 지정한 픽셀 단위로 강제 조절합니다.</td>
-            </tr>
-            <tr>
-                <td><code>close()</code></td>
-                <td><code>myWindow.close()</code></td>
-                <td>해당 윈도우 인스턴스 창을 닫습니다. (스크립트로 생성한 창에 주로 유효함)</td>
-            </tr>
-        </tbody>
-    </table>
+    <!-- 섹션 5: 메서드 상세 분석 및 핵심 정리 -->
+    <section id="methods">
+        <div class="container">
+            <span class="badge">METHODS &amp; SUMMARY</span>
+            <h2>주요 윈도우 제어 메서드 상세 분석</h2>
+            <p class="lead">팝업 창 생성과 제어에 쓰인 핵심 메서드의 역할과 학습 포인트를 정리했습니다.</p>
 
-    <h2>핵심 정리</h2>
-    <ul>
-        <li><strong><code>window.open(url, name, specs)</code>:</strong> 새 창을 생성하는 3가지 매개변수(주소, 창 이름, 속성 설정) 활용</li>
-        <li><strong>창 인스턴스 제어:</strong> 반환된 변수(<code>myWindow</code>)를 통해 <code>moveTo</code>, <code>resizeTo</code>, <code>close</code> 등 후속 조작 수행</li>
-        <li><strong>브라우저 보안 제약:</strong> 사용자의 명시적인 상호작용(버튼 클릭 등) 없이 스크립트 단독으로 메인 창을 임의 조작하는 것은 보안상 제한됨</li>
-    </ul>
-    <p class="small">학습 포인트: <code>window.open()</code>의 매개변수 구조를 정확히 이해하고, 팝업 창의 크기, 이름, 속성을 동적으로 제어하는 기법을 익힙니다.</p>
-</main>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>메서드명</th>
+                            <th>사용 예시</th>
+                            <th>동작 설명 및 특징</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>window.open()</code></td>
+                            <td><code>window.open("", "myWindow", "width=250,height=100")</code></td>
+                            <td>새 창을 열며 URL, 타겟 창 이름, 크기 및 속성 옵션을 매개변수로 받아 생성된 창 객체를 반환합니다.</td>
+                        </tr>
+                        <tr>
+                            <td><code>moveTo()</code></td>
+                            <td><code>myWindow.moveTo(600, 600)</code></td>
+                            <td>생성된 자식 창의 화면상 절대 좌표(X, Y)를 지정한 위치로 이동시킵니다.</td>
+                        </tr>
+                        <tr>
+                            <td><code>resizeTo()</code></td>
+                            <td><code>myWindow.resizeTo(600, 600)</code></td>
+                            <td>생성된 자식 창의 가로, 세로 크기를 지정한 픽셀 단위로 강제 조절합니다.</td>
+                        </tr>
+                        <tr>
+                            <td><code>close()</code></td>
+                            <td><code>myWindow.close()</code></td>
+                            <td>해당 윈도우 인스턴스 창을 닫습니다. (스크립트로 생성한 창에 주로 유효합니다.)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <span class="badge">KEY SUMMARY</span>
+                    <h3>핵심 정리</h3>
+                    <ul>
+                        <li><strong><code>window.open(url, name, specs)</code>:</strong> 새 창을 생성하는 3가지 매개변수(주소, 창 이름, 속성 설정) 활용</li>
+                        <li><strong>창 인스턴스 제어:</strong> 반환된 변수(<code>myWindow</code>)를 통해 <code>moveTo</code>, <code>resizeTo</code>, <code>close</code> 등 후속 조작 수행</li>
+                        <li><strong>브라우저 보안 제약:</strong> 사용자의 명시적인 상호작용(버튼 클릭 등) 없이 스크립트 단독으로 메인 창을 임의 조작하는 것은 보안상 제한됨</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        예제 10-12: Window 객체 및 window.open() 분석 보고서 · 팝업 창 매개변수 구조와 동적 제어 기법 학습
+    </footer>
+
+    <script>
+        var liveMyWindow;
+
+        function updateViewportSize() {
+            var w = window.innerWidth;
+            var h = window.innerHeight;
+            var el = document.getElementById("live_target");
+            if (el) {
+                el.textContent = "브라우저 윈도우 크기 너비: " + w + ", 높이: " + h + ".";
+            }
+        }
+
+        function setPopupStatus(msg) {
+            var statusEl = document.getElementById("live_popup_status");
+            if (statusEl) {
+                statusEl.textContent = msg;
+            }
+        }
+
+        function liveOpenWin() {
+            liveMyWindow = window.open("", "liveMyWindow", "width=300,height=150,resizable=yes,scrollbars=yes");
+            if (!liveMyWindow) {
+                setPopupStatus("팝업이 차단되었습니다. 브라우저 팝업 차단을 해제해 주세요.");
+                return;
+            }
+            liveMyWindow.document.open();
+            liveMyWindow.document.write("<h3>공지사항 팝업 창</h3><p>이 창은 자바스크립트로 제어됩니다.</p>");
+            liveMyWindow.document.close();
+            setPopupStatus("새 팝업 창이 열렸습니다.");
+        }
+
+        function liveMoveWin() {
+            if (liveMyWindow && !liveMyWindow.closed) {
+                liveMyWindow.moveTo(400, 400);
+                liveMyWindow.focus();
+                setPopupStatus("팝업 창을 좌표 (400, 400)으로 이동했습니다.");
+            } else {
+                setPopupStatus("먼저 새 창을 열어 주세요!");
+                alert("먼저 새 창을 열어 주세요!");
+            }
+        }
+
+        function liveResizeWin() {
+            if (liveMyWindow && !liveMyWindow.closed) {
+                liveMyWindow.resizeTo(500, 400);
+                liveMyWindow.focus();
+                setPopupStatus("팝업 창 크기를 500×400으로 변경했습니다.");
+            } else {
+                setPopupStatus("먼저 새 창을 열어 주세요!");
+                alert("먼저 새 창을 열어 주세요!");
+            }
+        }
+
+        function liveCloseWin() {
+            if (liveMyWindow && !liveMyWindow.closed) {
+                liveMyWindow.close();
+                setPopupStatus("팝업 창을 닫았습니다.");
+            } else {
+                setPopupStatus("닫을 수 있는 창이 없습니다.");
+                alert("닫을 수 있는 창이 없습니다.");
+            }
+        }
+
+        window.addEventListener("DOMContentLoaded", updateViewportSize);
+        window.addEventListener("resize", updateViewportSize);
+    </script>
 </body>
 </html>
